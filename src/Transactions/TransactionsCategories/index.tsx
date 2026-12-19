@@ -1,22 +1,18 @@
 import React from 'react';
-import List from '@mui/material/List';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import ListItemButton from '@mui/material/ListItemButton';
 import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
-  IconButton,
-  Stack,
+  Box,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
 import Button from '@mui/material/Button';
-import EditIcon from '@mui/icons-material/Edit';
-import CloseIcon from '@mui/icons-material/Close';
+import { textActionSx } from '../../shared/config/theme';
+import Panel from '../../shared/components/Panel';
+import ListRow, { RowList } from '../../shared/components/ListRow';
 import {
   deleteTransactionCategory,
   getTransactionsCategories,
@@ -90,7 +86,7 @@ const TransactionsCategories = () => {
   };
 
   const handleEditClick = (
-    e: React.MouseEvent<HTMLDivElement>,
+    e: React.MouseEvent<HTMLElement>,
     category: TransactionCategoryType,
   ) => {
     document
@@ -129,37 +125,46 @@ const TransactionsCategories = () => {
   };
 
   return (
-    <Stack direction="column" gap={4}>
-      <Button
-        variant="outlined"
-        onClick={handleAdd}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        Add +
-      </Button>
+    <Box sx={{ maxWidth: 640 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+        <Button variant="contained" onClick={handleAdd}>
+          + add
+        </Button>
+      </Box>
       {isAdd || isEdit ? (
-        <TransactionsCategoriesCreate
-          handleCancel={handleCancel}
-          handleSubmit={handleSubmit}
-          initialValue={categoryToEdit?.name}
-        />
+        <Panel title={isAdd ? 'new category' : 'rename'} sx={{ mb: 3 }}>
+          <TransactionsCategoriesCreate
+            handleCancel={handleCancel}
+            handleSubmit={handleSubmit}
+            initialValue={categoryToEdit?.name}
+          />
+        </Panel>
       ) : null}
-      <List component="nav">
-        {transCatsData.data.map((c: TransactionCategoryType) => (
-          <ListItemButton key={c.id} onClick={(e) => handleEditClick(e, c)}>
-            <ListItemIcon>{c.id}</ListItemIcon>
-            <ListItemText primary={c.name} />
-            <ListItemIcon>
-              <EditIcon />
-            </ListItemIcon>
-            <ListItemIcon>
-              <IconButton onClick={(e) => handleDeleteClick(e, c)}>
-                <CloseIcon />
-              </IconButton>
-            </ListItemIcon>
-          </ListItemButton>
+      <RowList>
+        {(transCatsData.data || []).map((c: TransactionCategoryType) => (
+          <ListRow
+            key={c.id}
+            primary={c.name}
+            meta={`#${c.id}`}
+            actions={
+              <>
+                <Button
+                  sx={textActionSx}
+                  onClick={(e) => handleEditClick(e, c)}
+                >
+                  rename
+                </Button>
+                <Button
+                  sx={textActionSx}
+                  onClick={(e) => handleDeleteClick(e, c)}
+                >
+                  delete
+                </Button>
+              </>
+            }
+          />
         ))}
-      </List>
+      </RowList>
       <Dialog
         open={!!categoryToDelete}
         fullScreen={fullScreen}
@@ -167,20 +172,24 @@ const TransactionsCategories = () => {
       >
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to delete category &quot;
-            {categoryToDelete?.name}&quot;?
+            Delete category “{categoryToDelete?.name}”? This can&apos;t be
+            undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancel} variant="outlined">
-            Nooo
+          <Button onClick={handleCancel} sx={{ color: 'text.secondary' }}>
+            keep
           </Button>
-          <Button onClick={deleteMutation.mutate} variant="contained">
-            Yes, delete
+          <Button
+            onClick={() => deleteMutation.mutate(undefined)}
+            variant="contained"
+            color="error"
+          >
+            delete
           </Button>
         </DialogActions>
       </Dialog>
-    </Stack>
+    </Box>
   );
 };
 

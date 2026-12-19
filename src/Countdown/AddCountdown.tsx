@@ -1,5 +1,5 @@
 import React, { ChangeEvent, useCallback } from 'react';
-import { TextField, Button, Stack } from '@mui/material';
+import { Box, TextField, Button } from '@mui/material';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { CountdownType } from '../shared/types';
@@ -44,31 +44,47 @@ const AddCountdown = ({ handleSubmit, initialValues, handleCancel }: Props) => {
         handleSubmit(values);
       }}
     >
-      <Stack gap={3} direction="row" alignItems="center">
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          gap: 2,
+        }}
+      >
         <TextField
           name="name"
-          fullWidth
-          variant="standard"
-          label="Title"
+          label="what"
+          autoFocus
           value={values.name}
           onChange={handleChange}
+          sx={{ flex: '1 1 220px' }}
         />
         <TextField
-          fullWidth
           name="date"
-          variant="standard"
-          label="Date"
-          InputLabelProps={{ shrink: true }}
+          label="when"
           value={values.date}
           onChange={handleChange}
-          InputProps={{ sx: { colorScheme: (theme) => theme.palette.mode } }}
           type="datetime-local"
+          slotProps={{
+            inputLabel: { shrink: true },
+            input: { sx: { colorScheme: 'dark' } },
+          }}
+          sx={{ flex: '0 1 230px' }}
         />
-        <Stack gap={2} direction="row" alignItems="center">
-          <Button type="submit">Submit</Button>
-          <Button onClick={handleCancel}>Cancel</Button>
-        </Stack>
-      </Stack>
+        <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
+          <Button onClick={handleCancel} sx={{ color: 'text.secondary' }}>
+            cancel
+          </Button>
+          <Button
+            variant="contained"
+            type="submit"
+            disabled={!values.name || !values.date}
+          >
+            save
+          </Button>
+        </Box>
+      </Box>
     </form>
   );
 };

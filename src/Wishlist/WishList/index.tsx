@@ -1,22 +1,18 @@
 import React from 'react';
 import {
-  Typography,
+  Box,
   Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardMedia,
-  Dialog,
+  ButtonBase,
   Checkbox,
-  FormControl,
+  Dialog,
   FormControlLabel,
 } from '@mui/material';
-import Grid from '@mui/material/Grid';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { deleteWish, getWishes, putWish } from '../../shared/api/routes';
 import { useDeleteMutation } from '../../shared/hooks/useDeleteMutation';
 import WishEdit from '../WishEdit';
+import { textActionSx, tokens } from '../../shared/config/theme';
 import { useUpdateMutation } from '../../shared/hooks/useUpdateMutation';
 import { WishType } from '../../shared/types';
 
@@ -29,6 +25,9 @@ const WishList = () => {
   const [shouldHideDone, setHideDone] = React.useState(true);
   const [wishesToShow, setWishesToShow] = React.useState([]);
   const [wishToEdit, setWishToEdit] = React.useState<WishType | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<number | null>(
+    null,
+  );
 
   React.useEffect(() => {
     if (data && !isLoading) {
@@ -62,7 +61,18 @@ const WishList = () => {
 
   return (
     <div>
-      <FormControl>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 2,
+          mb: 2,
+        }}
+      >
+        <Box component="span" sx={{ fontSize: 13, color: tokens.textDim }}>
+          {wishesToShow.length} wishes
+        </Box>
         <FormControlLabel
           control={
             <Checkbox
@@ -70,90 +80,131 @@ const WishList = () => {
               onChange={(e) => setHideDone(e.target.checked)}
             />
           }
-          label="Hide done"
+          label="hide done"
+          sx={{ mr: 0 }}
         />
-      </FormControl>
-      <Grid container gap={2} justifyContent="space-between">
-        {wishesToShow.map((w: WishType) => {
-          const isMine = true;
-          return (
-            <Grid
-              key={w.id}
+      </Box>
+      <Box
+        component="ul"
+        sx={{
+          m: 0,
+          p: 0,
+          listStyle: 'none',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+          gap: 2,
+        }}
+      >
+        {wishesToShow.map((w: WishType) => (
+          <Box
+            component="li"
+            key={w.id}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: w.picture ? '96px 1fr' : '1fr',
+              gap: 2,
+              p: 1.5,
+              border: `1px ${w.is_done ? 'dashed' : 'solid'} ${tokens.border}`,
+              opacity: w.is_done ? 0.7 : 1,
+            }}
+          >
+            {w.picture ? (
+              <ButtonBase
+                onClick={() => setShowImg(w.picture)}
+                aria-label={`Open picture of ${w.name}`}
+                sx={{
+                  width: 96,
+                  height: 96,
+                  backgroundColor: tokens.bgRaised,
+                  backgroundImage: `url(${w.picture})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
+              />
+            ) : null}
+            <Box
               sx={{
-                width: {
-                  xs: '100%',
-                  sm: 'calc(50% - 8px)',
-                  lg: 'calc(30% - 8px)',
-                },
+                minWidth: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.25,
               }}
             >
-              <Card
-                sx={{
-                  border: (theme) =>
-                    w.is_done
-                      ? `3px dotted ${theme.palette.secondary.main}`
-                      : '',
-                }}
-              >
-                <CardMedia
-                  image={w.picture}
-                  title={w.name}
-                  sx={{
-                    height: 170,
-                  }}
-                  onClick={() => setShowImg(w.picture)}
-                />
-                <CardContent>
-                  <Typography gutterBottom variant="h5" component="h2">
-                    {w.name}
-                  </Typography>
-                  <Typography variant="body2" gutterBottom>
-                    {w.price_from} - {w.price_to} грн.
-                  </Typography>
-                  <Typography variant="caption">
-                    {dayjs(w.created_at).format('DD-MM-YYYY')}
-                  </Typography>
-                </CardContent>
-                <CardActions>
-                  <Button onClick={() => openEditPopup(w)} disabled={!isMine}>
-                    Edit
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      const { created_at, ...vals } = w;
-                      editWishMutation.mutate({
-                        ...vals,
-                        is_done: true,
-                      });
-                    }}
-                    disabled={!isMine || w.is_done}
-                  >
-                    Done
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      removeWishMutation.mutate(w.id);
-                    }}
-                    disabled={!isMine}
-                  >
-                    Delete
-                  </Button>
-                </CardActions>
-              </Card>
-            </Grid>
-          );
-        })}
-        <Dialog open={!!showImg} onClose={() => setShowImg('')}>
-          <img
-            src={showImg}
-            style={{
-              maxWidth: '90vw',
-              maxHeight: '90vh',
-            }}
-            alt="wish"
-          />
-        </Dialog>
-      </Grid>
+              <Box sx={{ fontWeight: 600, wordBreak: 'break-word' }}>
+                {w.is_done ? (
+                  <Box component="span" sx={{ color: tokens.green }}>
+                    [✓]{' '}
+                  </Box>
+                ) : null}
+                {w.name}
+              </Box>
+              <Box sx={{ color: tokens.accent, fontSize: 13 }}>
+                {w.price_from}–{w.price_to} грн
+              </Box>
+              <Box sx={{ color: tokens.textDim, fontSize: 12 }}>
+                {dayjs(w.created_at).format('YYYY-MM-DD')}
+              </Box>
+              <Box sx={{ display: 'flex', gap: 0.5, mt: 'auto', ml: -0.5 }}>
+                {confirmDeleteId === w.id ? (
+                  <>
+                    <Button
+                      sx={textActionSx}
+                      onClick={() => setConfirmDeleteId(null)}
+                    >
+                      keep
+                    </Button>
+                    <Button
+                      sx={{ ...textActionSx, color: tokens.red }}
+                      onClick={() => {
+                        setConfirmDeleteId(null);
+                        removeWishMutation.mutate(w.id);
+                      }}
+                    >
+                      delete for good
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button sx={textActionSx} onClick={() => openEditPopup(w)}>
+                      edit
+                    </Button>
+                    {!w.is_done ? (
+                      <Button
+                        sx={textActionSx}
+                        onClick={() => {
+                          const { created_at, ...vals } = w;
+                          editWishMutation.mutate({
+                            ...vals,
+                            is_done: true,
+                          });
+                        }}
+                      >
+                        done
+                      </Button>
+                    ) : null}
+                    <Button
+                      sx={textActionSx}
+                      onClick={() => setConfirmDeleteId(w.id)}
+                    >
+                      delete
+                    </Button>
+                  </>
+                )}
+              </Box>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <Dialog open={!!showImg} onClose={() => setShowImg('')}>
+        <img
+          src={showImg}
+          style={{
+            maxWidth: '90vw',
+            maxHeight: '90vh',
+          }}
+          alt="wish"
+        />
+      </Dialog>
       <WishEdit
         onSubmit={(val) => {
           editWishMutation.mutate(val);

@@ -44,6 +44,9 @@ importers:
       '@feathersjs/transport-commons':
         specifier: ^5.0.44
         version: 5.0.44
+      '@fontsource/ibm-plex-mono':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@mui/icons-material':
         specifier: ^7.3.9
         version: 7.3.9(@mui/material@7.3.9(@emotion/react@11.14.0(@types/react@19.2.14)(react@19.2.4))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.14)(react@19.2.4))(@types/react@19.2.14)(react@19.2.4))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(@types/react@19.2.14)(react@19.2.4)
@@ -1233,6 +1236,9 @@ packages:
   '@feathersjs/transport-commons@5.0.44':
     resolution: {integrity: sha512-BxUyGFcbt+o5TWcXKXNVrbh3zrq2iGAzE9uvaVJ7tVQX820LVHOWAp6NL5GxG+InhLUq0cc3CTpQENE0+oXRMw==}
     engines: {node: '>= 12'}
+
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
   '@greenlock/manager@3.1.0':
     resolution: {integrity: sha512-PBy5CMK+j4oD7sj7hF5qE+xKEOSiiuL2hHd5X5ttEbtnTSDKjNeqbrR5k2ZddwVNdjOVeBIeuqlm81IFZ+Ftew==}
@@ -7566,6 +7572,8 @@ snapshots:
       '@feathersjs/feathers': 5.0.44
       encodeurl: 2.0.0
       lodash: 4.18.1
+
+  '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@greenlock/manager@3.1.0':
     dependencies:

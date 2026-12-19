@@ -3,7 +3,6 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
-import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import FormGroup from '@mui/material/FormGroup';
 import Grid from '@mui/material/Grid';
@@ -16,6 +15,8 @@ import {
 } from '../../shared/api/routes';
 import { TransactionCategoryType, TransactionType } from '../../shared/types';
 import { dateToMySQLFormat } from '../../shared/utils/mappers';
+import { tokens } from '../../shared/config/theme';
+import Panel from '../../shared/components/Panel';
 
 const initialValues = {
   description: '',
@@ -67,106 +68,120 @@ const TransactionsCreate = () => {
   };
 
   return (
-    <form onSubmit={(e) => e.preventDefault()}>
-      <Grid container spacing={3}>
-        <Grid container justifyContent="space-between" size={12}>
-          {[31, 52, 12, 63, 64, 60, 58].map((id) => (
-            <Grid key={id}>
-              <Button
-                variant="outlined"
-                onClick={() =>
-                  handleChange({ target: { value: id, name: 'category' } })
-                }
-              >
-                {
-                  transCatsData.data?.find(
-                    (c: TransactionCategoryType) => c.id === id,
-                  )?.name
-                }
-              </Button>
-            </Grid>
-          ))}
-        </Grid>
-        <Grid alignSelf="flex-end" size={6}>
-          <Select
-            value={values.category}
-            onChange={handleChange}
-            name="category"
-            variant="standard"
-            label="Category"
-            fullWidth
-          >
-            <MenuItem value="">
-              <em>None</em>
-            </MenuItem>
-            {transCatsData.data?.map((c: TransactionCategoryType) => (
-              <MenuItem key={c.id} value={c.id}>
-                {c.name}
-              </MenuItem>
+    <Panel title="new transaction" sx={{ maxWidth: 640, pt: 3, pb: 3 }}>
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Grid container spacing={3}>
+          <Grid container spacing={1} size={12}>
+            {[31, 52, 12, 63, 64, 60, 58].map((id) => (
+              <Grid key={id}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  aria-pressed={values.category === id}
+                  sx={
+                    values.category === id
+                      ? {
+                          backgroundColor: tokens.accent,
+                          borderColor: tokens.accent,
+                          color: tokens.accentInk,
+                          '&:hover': { backgroundColor: tokens.accent },
+                        }
+                      : { color: tokens.textSoft }
+                  }
+                  onClick={() =>
+                    handleChange({ target: { value: id, name: 'category' } })
+                  }
+                >
+                  {
+                    transCatsData.data?.find(
+                      (c: TransactionCategoryType) => c.id === id,
+                    )?.name
+                  }
+                </Button>
+              </Grid>
             ))}
-          </Select>
-        </Grid>
-        <Grid size={6}>
-          <TextField
-            type="date"
-            label="Date"
-            name="date"
-            variant="standard"
-            autoComplete="off"
-            value={values.date}
-            onChange={handleChange}
-            InputLabelProps={{ shrink: true }}
-            InputProps={{ sx: { colorScheme: (theme) => theme.palette.mode } }}
-            fullWidth
-          />
-        </Grid>
-        <Grid size={6}>
-          <TextField
-            type="number"
-            label="Amount"
-            name="amount"
-            variant="standard"
-            autoComplete="off"
-            value={values.amount}
-            onChange={handleChange}
-            fullWidth
-          />
-        </Grid>
-        <Grid size={6}>
-          <TextField
-            label="Currency"
-            name="currency"
-            variant="standard"
-            value={values.currency}
-            onChange={handleChange}
-            fullWidth
-          />
-        </Grid>
-        <Grid size={12}>
-          <FormGroup>
+          </Grid>
+          <Grid alignSelf="flex-end" size={6}>
             <TextField
-              type="text"
-              variant="standard"
-              value={values.description}
+              select
+              value={values.category}
               onChange={handleChange}
-              name="description"
-              label="Comment"
-            />
-          </FormGroup>
-        </Grid>
-        <Grid size={12}>
-          <FormGroup>
-            <Button
-              type="submit"
-              variant="contained"
-              onClick={submitTransaction}
+              name="category"
+              label="category"
+              fullWidth
             >
-              Submit
-            </Button>
-          </FormGroup>
+              <MenuItem value="">
+                <em>none</em>
+              </MenuItem>
+              {transCatsData.data?.map((c: TransactionCategoryType) => (
+                <MenuItem key={c.id} value={c.id}>
+                  {c.name}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
+          <Grid size={6}>
+            <TextField
+              type="date"
+              label="date"
+              name="date"
+              variant="standard"
+              autoComplete="off"
+              value={values.date}
+              onChange={handleChange}
+              InputLabelProps={{ shrink: true }}
+              InputProps={{ sx: { colorScheme: 'dark' } }}
+              fullWidth
+            />
+          </Grid>
+          <Grid size={6}>
+            <TextField
+              type="number"
+              label="amount"
+              name="amount"
+              variant="standard"
+              autoComplete="off"
+              value={values.amount}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid size={6}>
+            <TextField
+              label="currency"
+              name="currency"
+              variant="standard"
+              value={values.currency}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid size={12}>
+            <FormGroup>
+              <TextField
+                type="text"
+                variant="standard"
+                value={values.description}
+                onChange={handleChange}
+                name="description"
+                label="comment"
+              />
+            </FormGroup>
+          </Grid>
+          <Grid size={12}>
+            <FormGroup>
+              <Button
+                type="submit"
+                variant="contained"
+                onClick={submitTransaction}
+              >
+                save
+              </Button>
+            </FormGroup>
+          </Grid>
         </Grid>
-      </Grid>
-    </form>
+      </form>
+    </Panel>
   );
 };
 

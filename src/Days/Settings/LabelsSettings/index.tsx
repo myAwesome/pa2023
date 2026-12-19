@@ -1,15 +1,7 @@
 import React, { FormEvent } from 'react';
-import {
-  TextField,
-  Button,
-  Typography,
-  IconButton,
-  Popover,
-} from '@mui/material';
+import { TextField, Button, Typography, Box, Popover } from '@mui/material';
 import Grid from '@mui/material/Grid';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Close';
-import EditIcon from '@mui/icons-material/Edit';
+import { textActionSx, tokens } from '../../../shared/config/theme';
 import { useQuery } from '@tanstack/react-query';
 import PostLabel from '../../PostLabel';
 import ColorPicker from '../../../shared/components/ColorPicker';
@@ -166,7 +158,6 @@ const LabelsSettings = () => {
   return (
     <Grid container spacing={2}>
       <Grid size={12}>
-        <Typography variant="h6">My labels: </Typography>
         {(labelsData.data || []).map((l: LabelType) => (
           <PostLabel
             key={l.id}
@@ -175,9 +166,9 @@ const LabelsSettings = () => {
             onClick={(e, active) => handleLabelClick(e, active, l.id)}
           />
         ))}
-        <IconButton onClick={handleAddClicked}>
-          <AddIcon />
-        </IconButton>
+        <Button sx={{ ...textActionSx, ml: 1 }} onClick={handleAddClicked}>
+          + add
+        </Button>
       </Grid>
       <Popover
         id={id}
@@ -193,12 +184,17 @@ const LabelsSettings = () => {
           horizontal: 'center',
         }}
       >
-        <IconButton onClick={deleteLabelMutation.mutate}>
-          <DeleteIcon />
-        </IconButton>
-        <IconButton onClick={handleLabelEditClick}>
-          <EditIcon />
-        </IconButton>
+        <Box sx={{ display: 'flex', gap: 0.5, p: 1 }}>
+          <Button sx={textActionSx} onClick={handleLabelEditClick}>
+            edit
+          </Button>
+          <Button
+            sx={{ ...textActionSx, color: tokens.red }}
+            onClick={() => deleteLabelMutation.mutate(undefined)}
+          >
+            delete
+          </Button>
+        </Box>
       </Popover>
       {(isAdd || isEdit) && (
         <Grid size={12}>
@@ -210,7 +206,7 @@ const LabelsSettings = () => {
                   variant="standard"
                   value={newLabelName}
                   onChange={(e) => setNewLabelName(e.target.value)}
-                  label="Name"
+                  label="name"
                 />
               </Grid>
               <Grid>
@@ -219,19 +215,23 @@ const LabelsSettings = () => {
                   variant="standard"
                   value={newLabelEmoji}
                   onChange={(e) => setNewLabelEmoji(e.target.value)}
-                  label="Emoji"
+                  label="emoji"
                   inputProps={{ maxLength: 2 }}
                 />
               </Grid>
               <Grid>
-                <Typography>Color</Typography>
+                <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+                  color
+                </Typography>
                 <ColorPicker
                   value={newLabelColor}
                   onChange={(val) => setNewLabelColor(val)}
                 />
               </Grid>
               <Grid>
-                <Typography>Preview</Typography>
+                <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+                  preview
+                </Typography>
                 <PostLabel
                   key="new-label"
                   label={
@@ -247,11 +247,11 @@ const LabelsSettings = () => {
                 />
               </Grid>
               <Grid>
-                <Button type="submit" variant="outlined">
-                  Submit
+                <Button onClick={cancelForm} sx={{ color: 'text.secondary' }}>
+                  cancel
                 </Button>
-                <Button variant="outlined" onClick={cancelForm}>
-                  Cancel
+                <Button type="submit" variant="contained">
+                  save
                 </Button>
               </Grid>
             </Grid>

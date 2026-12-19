@@ -1,6 +1,6 @@
 import React from 'react';
-import { TextField, Button } from '@mui/material';
-import Grid from '@mui/material/Grid';
+import { TextField } from '@mui/material';
+import { FormActions, FormRow } from '../../shared/components/FormRow';
 import { NoteCategoryType } from '../../shared/types';
 
 const initialState = { name: '', id: 0 };
@@ -32,39 +32,22 @@ const AddNoteCategory = ({
         setValues(initialState);
       }}
     >
-      <Grid container spacing={2} alignItems="flex-end">
-        <Grid
-          size={{
-            md: 9,
-            xs: 12,
+      <FormRow>
+        <TextField
+          name="name"
+          label="name"
+          autoFocus
+          value={values.name}
+          onChange={(e) => setValues({ ...values, name: e.target.value })}
+        />
+        <FormActions
+          onCancel={() => {
+            handleCancel();
+            setValues(initialState);
           }}
-        >
-          <TextField
-            name="name"
-            fullWidth
-            variant="standard"
-            label="Title"
-            value={values.name}
-            onChange={(e) => setValues({ ...values, name: e.target.value })}
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <Button type="submit">Submit</Button>
-          <Button
-            onClick={() => {
-              handleCancel();
-              setValues(initialState);
-            }}
-          >
-            Cancel
-          </Button>
-        </Grid>
-      </Grid>
+          saveDisabled={!values.name}
+        />
+      </FormRow>
     </form>
   );
 };

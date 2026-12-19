@@ -1,5 +1,4 @@
 import React from 'react';
-import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import { Box } from '@mui/material';
@@ -26,8 +25,11 @@ const AddTask = () => {
     <Box
       component="form"
       sx={{
-        marginTop: (theme) => theme.spacing(2),
-        marginBottom: (theme) => theme.spacing(2),
+        display: 'flex',
+        alignItems: 'flex-end',
+        flexWrap: 'wrap',
+        gap: 2,
+        mb: 4,
       }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -38,29 +40,18 @@ const AddTask = () => {
         });
       }}
     >
-      <Grid container spacing={1}>
-        <Grid>
-          <TextField
-            name="time"
-            type="text"
-            variant="standard"
-            value={newTaskName}
-            onChange={(e) => {
-              setNewTaskName(e.target.value);
-            }}
-          />
-        </Grid>
-        <Grid>
-          <Button
-            variant="contained"
-            color="primary"
-            size="small"
-            type="submit"
-          >
-            add
-          </Button>
-        </Grid>
-      </Grid>
+      <TextField
+        name="task"
+        placeholder="new task → incoming"
+        value={newTaskName}
+        onChange={(e) => {
+          setNewTaskName(e.target.value);
+        }}
+        sx={{ flex: '1 1 240px', maxWidth: 480 }}
+      />
+      <Button variant="contained" type="submit" disabled={!newTaskName}>
+        add
+      </Button>
     </Box>
   );
 };

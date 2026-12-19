@@ -1,31 +1,21 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { CommentType } from '../../../shared/types';
+import { tokens } from '../../../shared/config/theme';
 
 type Props = {
   comment: CommentType;
 };
 
-const PostComment = ({ comment }: Props) => {
-  return (
-    <Box
-      sx={{
-        color: (theme) => theme.palette.primary.light,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 2,
-      }}
-    >
-      <Box
-        sx={{
-          color: (theme) => theme.palette.secondary.light,
-        }}
-      >
-        {comment.date.slice(0, 10)}
-      </Box>
-      <span> {comment.body}</span>
+const PostComment = ({ comment }: Props) => (
+  <Box sx={{ display: 'flex', gap: 1, fontSize: 13, lineHeight: 1.6 }}>
+    <Box component="span" sx={{ color: tokens.textDim, flex: 'none' }}>
+      └ {comment.date.slice(5, 10)}
     </Box>
-  );
-};
+    <Box component="span" sx={{ color: tokens.textSoft, minWidth: 0 }}>
+      {comment.body}
+    </Box>
+  </Box>
+);
 
 export default PostComment;

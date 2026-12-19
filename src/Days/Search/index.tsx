@@ -1,5 +1,5 @@
 import React, { FormEvent } from 'react';
-import { Button, LinearProgress, TextField } from '@mui/material';
+import { Box, Button, LinearProgress, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
@@ -162,35 +162,55 @@ const Search = () => {
   return (
     <Grid container direction="column" spacing={3}>
       <Grid>
-        <form onSubmit={handleSearch}>
+        <Box
+          component="form"
+          onSubmit={handleSearch}
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            gap: 2,
+          }}
+        >
           <TextField
             value={searchQuery}
-            variant="standard"
+            autoFocus
             onChange={(e) => setSearchQuery(e.target.value)}
-            label="Search"
+            label="search"
+            sx={{ flex: '2 1 240px' }}
           />
           <TextField
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            label="Start Date"
-            InputLabelProps={{ shrink: true }}
-            style={{ marginLeft: 8, marginRight: 8 }}
+            label="from"
+            slotProps={{
+              inputLabel: { shrink: true },
+              input: { sx: { colorScheme: 'dark' } },
+            }}
+            sx={{ flex: '1 1 140px' }}
           />
           <TextField
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            label="End Date"
-            InputLabelProps={{ shrink: true }}
-            style={{ marginLeft: 8, marginRight: 8 }}
+            label="to"
+            slotProps={{
+              inputLabel: { shrink: true },
+              input: { sx: { colorScheme: 'dark' } },
+            }}
+            sx={{ flex: '1 1 140px' }}
           />
-          <Button type="submit">search</Button>
-        </form>
+          <Button type="submit" variant="contained">
+            search
+          </Button>
+        </Box>
       </Grid>
       {isSearchSubmitted ? (
         <Grid>
-          <Typography>Found {total} posts</Typography>
+          <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+            {total} {total === 1 ? 'entry' : 'entries'} found
+          </Typography>
         </Grid>
       ) : isSearchLoading ? (
         <Grid>
@@ -220,7 +240,7 @@ const Search = () => {
               size="small"
               style={{ marginRight: 8, minWidth: 32 }}
             >
-              Prev
+              ← prev
             </Button>
             {pageNumbers.map((num, idx) => {
               if (num === 'start-ellipsis' || num === 'end-ellipsis') {
@@ -257,7 +277,7 @@ const Search = () => {
               size="small"
               style={{ marginLeft: 8, minWidth: 32 }}
             >
-              Next
+              next →
             </Button>
             <span style={{ marginLeft: 16, fontSize: 14 }}>
               Page {page} of {totalPages}

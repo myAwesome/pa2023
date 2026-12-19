@@ -5,17 +5,16 @@ import localeData from 'dayjs/plugin/localeData';
 import {
   Box,
   MenuItem,
-  Select,
+  TextField,
   Checkbox,
   FormControlLabel,
   Button,
   useMediaQuery,
   useTheme,
-  SelectChangeEvent,
 } from '@mui/material';
-import Grid from '@mui/material/Grid';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { tokens } from '../../shared/config/theme';
 import Table from '../../shared/components/Table';
 import EditableTable from '../../shared/components/EditableTable';
 import {
@@ -40,12 +39,10 @@ const mobileColumns = [
     field: 'amount',
     render: (row: any) => (
       <div>
-        <div>
-          <b>{row.amount}</b>
-        </div>
-        <div>
-          <sub>{row.description}</sub>
-        </div>
+        <Box sx={{ fontWeight: 600 }}>{row.amount}</Box>
+        <Box sx={{ fontSize: 12, color: tokens.textDim }}>
+          {row.description}
+        </Box>
       </div>
     ),
   },
@@ -53,28 +50,39 @@ const mobileColumns = [
     title: '',
     field: 'date',
     render: (row: any) => (
-      <div>
+      <Box sx={{ textAlign: 'right' }}>
         <div>{row.category}</div>
-        <div>
-          <sub>{dayjs(row.date).format('ddd D MMM')}</sub>
-        </div>
-      </div>
+        <Box sx={{ fontSize: 12, color: tokens.textDim }}>
+          {dayjs(row.date).format('ddd D MMM')}
+        </Box>
+      </Box>
     ),
   },
 ];
 
 const categoryColumns = [
-  { title: 'Sum', field: 'sum' },
+  { title: 'category', field: 'category' },
+  { title: 'sum', field: 'sum' },
   {
-    title: 'Percentage',
+    title: 'share',
     field: 'percentage',
     render: (row: any) => (
-      <div style={{ width: `${row.percentage}%`, backgroundColor: '#af8f85' }}>
-        {row.percentage}
-      </div>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box
+          sx={{
+            height: 10,
+            width: `${Math.min(Number(row.percentage) || 0, 100)}%`,
+            maxWidth: 160,
+            minWidth: 2,
+            backgroundColor: tokens.accentDim,
+          }}
+        />
+        <Box component="span" sx={{ color: tokens.textDim, fontSize: 12 }}>
+          {row.percentage}%
+        </Box>
+      </Box>
     ),
   },
-  { title: 'Category', field: 'category' },
 ];
 
 type CollapsedTransactions = {
@@ -157,11 +165,11 @@ const TransactionsList = () => {
     };
   }, [transactionsData.data, transCatsData.data]);
 
-  const onMonthChange = (e: SelectChangeEvent<string>) => {
+  const onMonthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedMonth(e.target.value);
   };
 
-  const onYearChange = (e: SelectChangeEvent<number>) => {
+  const onYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedYear(Number(e.target.value));
   };
 
@@ -171,54 +179,75 @@ const TransactionsList = () => {
 
   return (
     <div>
-      <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
-        <Button
-          fullWidth
-          variant="contained"
-          style={{ marginBottom: 10 }}
-          onClick={() => navigate('/transactions/add')}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          gap: 2,
+          mb: 3,
+        }}
+      >
+        <TextField
+          select
+          label="month"
+          value={selectedMonth}
+          onChange={onMonthChange}
+          sx={{ minWidth: 140 }}
         >
-          Add
-        </Button>
+          {monthsOfYear.map((m) => (
+            <MenuItem value={m} key={m}>
+              {m.toLowerCase()}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          select
+          label="year"
+          value={selectedYear}
+          onChange={onYearChange}
+          sx={{ minWidth: 90 }}
+        >
+          {getYears()}
+        </TextField>
+        <FormControlLabel
+          control={
+            <Checkbox checked={groupByCategory} onChange={onGroupByChange} />
+          }
+          label="by category"
+        />
+        <Box
+          sx={{
+            ml: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
+          <Box component="span" sx={{ color: tokens.textDim, fontSize: 13 }}>
+            total{' '}
+            <Box
+              component="span"
+              sx={{ color: tokens.accent, fontWeight: 600 }}
+            >
+              {trState.total}
+            </Box>
+          </Box>
+          <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
+            <Button
+              variant="contained"
+              onClick={() => navigate('/transactions/add')}
+            >
+              + add
+            </Button>
+          </Box>
+        </Box>
       </Box>
-      <Grid container justifyContent="space-around">
-        <Grid>
-          <Select
-            value={selectedMonth}
-            onChange={onMonthChange}
-            variant="standard"
-          >
-            {monthsOfYear.map((m) => (
-              <MenuItem value={m} key={m}>
-                {m}
-              </MenuItem>
-            ))}
-          </Select>
-        </Grid>
-        <Grid>
-          <Select
-            value={selectedYear}
-            onChange={onYearChange}
-            variant="standard"
-          >
-            {getYears()}
-          </Select>
-        </Grid>
-        <Grid>
-          <FormControlLabel
-            control={
-              <Checkbox value={groupByCategory} onChange={onGroupByChange} />
-            }
-            label="Group By Category"
-          />
-        </Grid>
-      </Grid>
-      <p>
-        <b>
-          {selectedMonth} {selectedYear} ({trState.total})
-        </b>
-      </p>
-      {groupByCategory || isMobile ? (
+      {!transactionsData.isLoading && !trState.transactions.length ? (
+        <Box sx={{ color: tokens.textDim, py: 2 }}>
+          no transactions in {selectedMonth.toLowerCase()} {selectedYear}
+        </Box>
+      ) : groupByCategory || isMobile ? (
         <Table
           data={
             groupByCategory ? trState.transactionsByCat : trState.transactions
@@ -230,17 +259,17 @@ const TransactionsList = () => {
         <EditableTable
           items={trState.transactions}
           columns={[
-            { label: 'Amount', name: 'amount', type: 'string' },
-            { label: 'Currency', name: 'currency', type: 'string' },
+            { label: 'amount', name: 'amount', type: 'string' },
+            { label: 'currency', name: 'currency', type: 'string' },
             {
-              label: 'Category',
+              label: 'category',
               name: 'category',
               type: 'select',
               options: trState.categories,
             },
-            { label: 'Description', name: 'description', type: 'string' },
+            { label: 'description', name: 'description', type: 'string' },
             {
-              label: 'Date',
+              label: 'date',
               name: 'date',
               render: (row) => dayjs(row.date).format('YYYY-MM-DD'),
               type: 'date',

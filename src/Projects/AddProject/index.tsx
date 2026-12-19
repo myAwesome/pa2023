@@ -1,6 +1,6 @@
 import React from 'react';
-import { TextField, Checkbox, Button, FormControlLabel } from '@mui/material';
-import Grid from '@mui/material/Grid';
+import { TextField, Checkbox, FormControlLabel } from '@mui/material';
+import { FormActions, FormRow } from '../../shared/components/FormRow';
 import { ProjectType } from '../../shared/types';
 
 type Props = {
@@ -38,67 +38,35 @@ const AddProject = ({ handleSubmit, initialValues, handleCancel }: Props) => {
         handleSubmit(vals);
       }}
     >
-      <Grid container spacing={2} alignItems="flex-end">
-        <Grid
-          size={{
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <TextField
-            name="title"
-            fullWidth
-            variant="standard"
-            label="Title"
-            value={values.title}
-            onChange={(e) => setValues({ ...values, title: e.target.value })}
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <TextField
-            name="description"
-            fullWidth
-            variant="standard"
-            label="Description"
-            value={values.description}
-            onChange={(e) =>
-              setValues({ ...values, description: e.target.value })
-            }
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={values.archived}
-                onChange={() =>
-                  setValues({ ...values, archived: !values.archived })
-                }
-              />
-            }
-            label="Archived"
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <Button type="submit">Submit</Button>
-          <Button onClick={handleCancel}>Cancel</Button>
-        </Grid>
-      </Grid>
+      <FormRow>
+        <TextField
+          name="title"
+          label="title"
+          autoFocus
+          value={values.title}
+          onChange={(e) => setValues({ ...values, title: e.target.value })}
+        />
+        <TextField
+          name="description"
+          label="description"
+          value={values.description}
+          onChange={(e) =>
+            setValues({ ...values, description: e.target.value })
+          }
+        />
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={!!values.archived}
+              onChange={() =>
+                setValues({ ...values, archived: !values.archived })
+              }
+            />
+          }
+          label="archived"
+        />
+        <FormActions onCancel={handleCancel} saveDisabled={!values.title} />
+      </FormRow>
     </form>
   );
 };

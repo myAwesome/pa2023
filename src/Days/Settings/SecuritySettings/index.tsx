@@ -1,12 +1,5 @@
 import React, { FormEvent, useContext, useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Button, TextField, Typography } from '@mui/material';
 import { changePassword } from '../../../shared/api/routes';
 import { getApiErrorMessage } from '../../../shared/api/error';
 import UIContext from '../../../shared/context/UIContext';
@@ -51,66 +44,61 @@ const SecuritySettings = () => {
   };
 
   return (
-    <Card>
-      <CardContent>
-        <Typography variant="h6" sx={{ mb: 1 }}>
-          Security
-        </Typography>
-        <Typography variant="body2" sx={{ mb: 2 }}>
-          Change your account password.
-        </Typography>
-        <Box component="form" onSubmit={handleSubmit}>
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            label="Current password"
-            type="password"
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-          />
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            label="New password"
-            type="password"
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-          />
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            label="Confirm new password"
-            type="password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-          />
+    <Box sx={{ maxWidth: 420 }}>
+      <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+        Change your account password.
+      </Typography>
+      <Box component="form" onSubmit={handleSubmit}>
+        <TextField
+          margin="normal"
+          required
+          fullWidth
+          label="current password"
+          type="password"
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+        />
+        <TextField
+          margin="normal"
+          required
+          fullWidth
+          label="new password"
+          type="password"
+          value={newPassword}
+          onChange={(event) => setNewPassword(event.target.value)}
+        />
+        <TextField
+          margin="normal"
+          required
+          fullWidth
+          label="confirm new password"
+          type="password"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+        />
 
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={
-              !currentPassword ||
-              !newPassword ||
-              !confirmPassword ||
-              !passwordsMatch ||
-              isSubmitting
-            }
-            sx={{ mt: 2 }}
-          >
-            {isSubmitting ? 'Updating...' : 'Change password'}
-          </Button>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={
+            !currentPassword ||
+            !newPassword ||
+            !confirmPassword ||
+            !passwordsMatch ||
+            isSubmitting
+          }
+          sx={{ mt: 2 }}
+        >
+          {isSubmitting ? 'updating…' : 'change password'}
+        </Button>
 
-          {!!message && (
-            <Typography variant="body2" sx={{ mt: 2 }}>
-              {message}
-            </Typography>
-          )}
-        </Box>
-      </CardContent>
-    </Card>
+        {!!message && (
+          <Typography variant="body2" sx={{ mt: 2 }}>
+            {message}
+          </Typography>
+        )}
+      </Box>
+    </Box>
   );
 };
 

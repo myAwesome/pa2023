@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  SelectChangeEvent,
-} from '@mui/material';
+import { Box, MenuItem, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { useQuery } from '@tanstack/react-query';
 import PostShow from '../PostShow';
@@ -30,11 +24,11 @@ const DaysApp = () => {
     enabled: !!selectedMonth,
   });
 
-  const handleYearChange = (e: SelectChangeEvent<string>) => {
+  const handleYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedYear(e.target.value);
   };
 
-  const handleMonthChange = (e: SelectChangeEvent<string>) => {
+  const handleMonthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedMonth(e.target.value);
   };
 
@@ -48,58 +42,38 @@ const DaysApp = () => {
           md: 5,
         }}
       >
-        <Grid container>
-          <Grid
-            sx={{
-              marginRight: (theme) => theme.spacing(2),
-            }}
-            size={{
-              xs: 4,
-              sm: 4,
-            }}
+        <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
+          <TextField
+            select
+            label="year"
+            value={selectedYear}
+            onChange={handleYearChange}
+            sx={{ flex: '0 1 120px' }}
           >
-            <FormControl fullWidth>
-              <InputLabel id="year-label">Year</InputLabel>
-              <Select
-                labelId="year-label"
-                value={selectedYear}
-                onChange={handleYearChange}
-                variant="standard"
-              >
-                {Object.keys(yearsData.data || {}).map((y) => (
-                  <MenuItem key={y} value={y}>
-                    {y}
+            {Object.keys(yearsData.data || {}).map((y) => (
+              <MenuItem key={y} value={y}>
+                {y}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            label="month"
+            disabled={!selectedYear}
+            value={selectedMonth}
+            onChange={handleMonthChange}
+            sx={{ flex: '1 1 160px', maxWidth: 240 }}
+          >
+            {selectedYear &&
+              (yearsData.data as PostMonthsByYear)[selectedYear].map(
+                (m: PostMonth) => (
+                  <MenuItem key={m.ym} value={m.ym}>
+                    {m.m} · {m.count}
                   </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid
-            size={{
-              xs: 7,
-              sm: 6,
-            }}
-          >
-            <FormControl disabled={!selectedYear} fullWidth>
-              <InputLabel id="month-label">Month</InputLabel>
-              <Select
-                labelId="month-label"
-                value={selectedMonth}
-                onChange={handleMonthChange}
-                variant="standard"
-              >
-                {selectedYear &&
-                  (yearsData.data as PostMonthsByYear)[selectedYear].map(
-                    (m: PostMonth) => (
-                      <MenuItem key={m.ym} value={m.ym}>
-                        {m.m} ({m.count})
-                      </MenuItem>
-                    ),
-                  )}
-              </Select>
-            </FormControl>
-          </Grid>
-        </Grid>
+                ),
+              )}
+          </TextField>
+        </Box>
         <Grid container direction="column">
           {(monthData.data || []).map((p: PostType) => (
             <Grid

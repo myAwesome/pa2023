@@ -61,7 +61,7 @@ const EditableTable = ({
             {columns.map((col) => (
               <TableCell key={`head-${col.name}`}>{col.label}</TableCell>
             ))}
-            <TableCell>Actions</TableCell>
+            <TableCell />
           </TableRow>
         </TableHead>
         <TableBody>

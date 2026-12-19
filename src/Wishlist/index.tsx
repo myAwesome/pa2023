@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { Box } from '@mui/material';
 import Tabs from '../shared/components/Tabs';
 
 const Wishlist = () => {
@@ -17,19 +18,19 @@ const Wishlist = () => {
         onChange={setActiveTab}
         tabs={[
           {
-            label: 'List',
-            mobile: { label: 'List' },
+            label: 'list',
+            mobile: { label: 'list' },
             path: '/wishlist/list',
           },
           {
-            label: 'Add',
-            mobile: { label: 'Add' },
+            label: '+ add',
+            mobile: { label: '+ add' },
             path: '/wishlist/add',
           },
         ]}
       />
-      <br /> <br />
-      <Suspense fallback={<div>Loading...</div>}>
+      <Box sx={{ height: 24 }} />
+      <Suspense fallback={<Box sx={{ color: 'text.secondary' }}>loading…</Box>}>
         <Outlet />
       </Suspense>
     </div>

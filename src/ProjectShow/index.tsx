@@ -1,20 +1,7 @@
 import React, { ChangeEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import Paper from '@mui/material/Paper';
-import Grid from '@mui/material/Grid';
-import {
-  Box,
-  ListItemButton,
-  ListItemText,
-  Menu,
-  TextField,
-} from '@mui/material';
-import Typography from '@mui/material/Typography';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import CheckSharp from '@mui/icons-material/CheckSharp';
-import IconButton from '@mui/material/IconButton';
-import Divider from '@mui/material/Divider';
-import { useParams } from 'react-router-dom';
+import { Box, Button, Divider, Menu, MenuItem, TextField } from '@mui/material';
+import { Link as RouterLink, useParams } from 'react-router-dom';
 import {
   deleteTask,
   editTask,
@@ -24,6 +11,9 @@ import {
 import { useUpdateMutation } from '../shared/hooks/useUpdateMutation';
 import { useDeleteMutation } from '../shared/hooks/useDeleteMutation';
 import { TasksByStatus, TaskStatus, TaskType } from '../shared/types';
+import { textActionSx, tokens } from '../shared/config/theme';
+import PageHeader from '../shared/components/PageHeader';
+import Panel from '../shared/components/Panel';
 import AddTIL from './AddTIL';
 import AddTask from './AddTask';
 
@@ -188,190 +178,196 @@ const Project = () => {
     setDragOverColumn(null);
   };
 
-  return projectData.isLoading ? (
-    <Typography>Loading...</Typography>
-  ) : (
-    <Box
-      sx={{
-        flexGrow: 1,
-      }}
-    >
-      <Box>
-        <Typography variant="h4"> {projectData.data.title} </Typography>
-        <Typography variant="subtitle2">
-          {' '}
-          {projectData.data.description}{' '}
-        </Typography>
-      </Box>
+  const columnLabel: Record<string, string> = {
+    [TaskStatus.INCOMING]: 'incoming',
+    [TaskStatus.TODO]: 'todo',
+    [TaskStatus.IN_PROGRESS]: 'doing',
+    [TaskStatus.DONE]: 'done',
+  };
+
+  if (projectData.isLoading) {
+    return <Box sx={{ color: tokens.textDim }}>loading…</Box>;
+  }
+
+  return (
+    <Box>
+      <PageHeader
+        title={
+          <>
+            <Box
+              component={RouterLink}
+              to="/projects"
+              sx={{
+                color: tokens.textDim,
+                textDecoration: 'none',
+                fontWeight: 400,
+                '&:hover': { color: tokens.accent },
+              }}
+            >
+              projects /
+            </Box>{' '}
+            {projectData.data?.title}
+          </>
+        }
+        meta={projectData.data?.description}
+      />
       <AddTask />
 
-      <Grid container spacing={1} size={12}>
-        {Object.keys(tasksData.data || {}).map((key) => (
-          <Grid
-            container
-            direction="column"
-            spacing={1}
-            key={key}
-            onDragOver={(e) => handleDragOver(e, key as TaskStatus)}
-            onDragLeave={handleDragLeave}
-            onDrop={(e) => handleDrop(e, key as TaskStatus)}
-            sx={{
-              minHeight: '200px',
-              backgroundColor:
-                dragOverColumn === key ? 'rgba(0, 0, 0, 0.04)' : 'inherit',
-              borderRadius: 1,
-              transition: 'background-color 0.2s ease',
-            }}
-            size={{
-              sm: 3,
-              xs: 12,
-            }}
-          >
-            <Grid>
-              <Paper
-                sx={{
-                  position: 'relative',
-                  padding: (theme) => theme.spacing(2),
-                  textAlign: 'left',
-                  color: (theme) => theme.palette.text.secondary,
-                  wordBreak: 'break-word',
-                  '@media screen and (min-width: 600px) and (max-width: 700px)':
-                    {
-                      padding: (theme) => theme.spacing(1),
-                    },
-                }}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2, minmax(0, 1fr))',
+            lg: 'repeat(4, minmax(0, 1fr))',
+          },
+          gap: 3,
+          alignItems: 'start',
+        }}
+      >
+        {Object.keys(tasksData.data || {}).map((key) => {
+          const tasks = tasksData.data?.[key as TaskStatus] || [];
+          return (
+            <Panel
+              key={key}
+              title={`${columnLabel[key] || key} · ${tasks.length}`}
+              sx={{
+                minHeight: { sm: 160 },
+                px: 1,
+                pb: 1,
+                gap: 0,
+                borderColor:
+                  dragOverColumn === key ? tokens.accent : tokens.borderStrong,
+                transition: 'border-color 0.15s ease',
+              }}
+            >
+              <Box
+                onDragOver={(e) => handleDragOver(e, key as TaskStatus)}
+                onDragLeave={handleDragLeave}
+                onDrop={(e) => handleDrop(e, key as TaskStatus)}
+                sx={{ minHeight: 48, display: 'flex', flexDirection: 'column' }}
               >
-                <Typography color="primary"> {key} </Typography>
-              </Paper>
-            </Grid>
-            {tasksData.data?.[key as TaskStatus].map((task) => (
-              <Grid key={task.id}>
-                <Paper
-                  draggable={editedTask?.id !== task.id}
-                  onDragStart={(e) => handleDragStart(e, task)}
-                  onDragEnd={handleDragEnd}
-                  sx={{
-                    position: 'relative',
-                    padding: (theme) => theme.spacing(2),
-                    textAlign: 'left',
-                    color: (theme) => theme.palette.text.secondary,
-                    wordBreak: 'break-word',
-                    cursor: editedTask?.id === task.id ? 'default' : 'grab',
-                    opacity: draggedTask?.id === task.id ? 0.5 : 1,
-                    '&:active': {
-                      cursor: 'grabbing',
-                    },
-                    '@media screen and (min-width: 600px) and (max-width: 700px)':
-                      {
-                        padding: (theme) => theme.spacing(1),
-                      },
-                  }}
-                >
-                  {editedTask?.id === task.id ? (
-                    <>
-                      <IconButton
-                        onClick={handleSubmitTaskEdit}
-                        sx={{
-                          padding: (theme) => theme.spacing(0.5),
-                          position: 'absolute',
-                          bottom: 8,
-                          right: 0,
-                          '@media screen and (min-width: 600px) and (max-width: 700px)':
-                            {
-                              bottom: 2,
-                            },
+                {tasks.map((task) => (
+                  <Box
+                    key={task.id}
+                    draggable={editedTask?.id !== task.id}
+                    onDragStart={(e) => handleDragStart(e, task)}
+                    onDragEnd={handleDragEnd}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 0.5,
+                      px: 1,
+                      py: 0.75,
+                      borderBottom: `1px solid ${tokens.divider}`,
+                      '&:last-of-type': { borderBottom: 0 },
+                      wordBreak: 'break-word',
+                      cursor: editedTask?.id === task.id ? 'default' : 'grab',
+                      opacity: draggedTask?.id === task.id ? 0.5 : 1,
+                      '&:active': { cursor: 'grabbing' },
+                      '&:hover': { backgroundColor: tokens.bgRaised },
+                    }}
+                  >
+                    {editedTask?.id === task.id ? (
+                      <Box
+                        component="form"
+                        onSubmit={(e: React.FormEvent) => {
+                          e.preventDefault();
+                          handleSubmitTaskEdit();
                         }}
+                        sx={{ display: 'flex', gap: 1, flex: 1 }}
                       >
-                        <CheckSharp />
-                      </IconButton>
-                      <TextField
-                        variant="standard"
-                        value={editedTaskValue}
-                        onChange={handleChangeTask}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <Typography
-                        sx={{
-                          marginRight: 2.5,
-                        }}
-                      >
-                        {task.body}
-                      </Typography>
-                      <IconButton
-                        onClick={(event) =>
-                          handleMoreClick(task, event.currentTarget)
-                        }
-                        sx={{
-                          padding: (theme) => theme.spacing(0.5),
-                          position: 'absolute',
-                          bottom: 8,
-                          right: 0,
-                          '@media screen and (min-width: 600px) and (max-width: 700px)':
-                            {
-                              bottom: 2,
-                            },
-                        }}
-                      >
-                        <MoreVertIcon />
-                      </IconButton>
-                    </>
-                  )}
-                </Paper>
-              </Grid>
-            ))}
-          </Grid>
-        ))}
-      </Grid>
+                        <TextField
+                          autoFocus
+                          fullWidth
+                          value={editedTaskValue}
+                          onChange={handleChangeTask}
+                        />
+                        <Button type="submit" sx={textActionSx}>
+                          save
+                        </Button>
+                      </Box>
+                    ) : (
+                      <>
+                        <Box
+                          component="span"
+                          sx={{
+                            flex: 1,
+                            fontSize: 14,
+                            lineHeight: 1.5,
+                            pt: '3px',
+                            color:
+                              key === TaskStatus.DONE
+                                ? tokens.textDim
+                                : tokens.text,
+                          }}
+                        >
+                          {task.body}
+                        </Box>
+                        <Button
+                          aria-label="task actions"
+                          onClick={(event) =>
+                            handleMoreClick(task, event.currentTarget)
+                          }
+                          sx={{ ...textActionSx, flex: 'none' }}
+                        >
+                          [⋯]
+                        </Button>
+                      </>
+                    )}
+                  </Box>
+                ))}
+                {!tasks.length ? (
+                  <Box
+                    sx={{ px: 1, py: 1, fontSize: 12, color: tokens.textDim }}
+                  >
+                    empty
+                  </Box>
+                ) : null}
+              </Box>
+            </Panel>
+          );
+        })}
+      </Box>
       <Menu
         anchorEl={menuAnchorElement}
         open={Boolean(menuAnchorElement)}
         onClose={handleMenuClose}
       >
-        <ListItemButton onClick={() => handleOpenTILModal(pressedTask!)}>
-          <ListItemText primary="Today I learned" />
-        </ListItemButton>
+        <MenuItem onClick={() => handleOpenTILModal(pressedTask!)}>
+          today I learned…
+        </MenuItem>
         <Divider />
-        <ListItemButton onClick={() => handleChangePriority(pressedTask!, 1)}>
-          <ListItemText primary="Up priority" />
-        </ListItemButton>
-        <ListItemButton onClick={() => handleChangePriority(pressedTask!, -1)}>
-          <ListItemText primary="Down priority" />
-        </ListItemButton>
+        <MenuItem onClick={() => handleChangePriority(pressedTask!, 1)}>
+          ↑ priority up
+        </MenuItem>
+        <MenuItem onClick={() => handleChangePriority(pressedTask!, -1)}>
+          ↓ priority down
+        </MenuItem>
         <Divider />
-        <ListItemButton
-          onClick={() => handleStatusChange(pressedTask!, TaskStatus.INCOMING)}
-        >
-          <ListItemText primary="Incoming" />
-        </ListItemButton>
-        <ListItemButton
-          onClick={() => handleStatusChange(pressedTask!, TaskStatus.TODO)}
-        >
-          <ListItemText primary="Todo" />
-        </ListItemButton>
-        <ListItemButton
-          onClick={() =>
-            handleStatusChange(pressedTask!, TaskStatus.IN_PROGRESS)
-          }
-        >
-          <ListItemText primary="InProgress" />
-        </ListItemButton>
-        <ListItemButton
-          onClick={() => handleStatusChange(pressedTask!, TaskStatus.DONE)}
-        >
-          <ListItemText primary="Done" />
-        </ListItemButton>
+        {[
+          TaskStatus.INCOMING,
+          TaskStatus.TODO,
+          TaskStatus.IN_PROGRESS,
+          TaskStatus.DONE,
+        ].map((status) => (
+          <MenuItem
+            key={status}
+            selected={pressedTask?.status === status}
+            onClick={() => handleStatusChange(pressedTask!, status)}
+          >
+            → {columnLabel[status]}
+          </MenuItem>
+        ))}
         <Divider />
-        <ListItemButton onClick={() => handleEdit(pressedTask!)}>
-          <ListItemText primary="Edit" />
-        </ListItemButton>
-        <ListItemButton onClick={() => handleArchive(pressedTask!)}>
-          <ListItemText primary="Archive" />
-        </ListItemButton>
-        <ListItemButton onClick={() => handleDelete(pressedTask!)}>
-          <ListItemText primary="Delete" />
-        </ListItemButton>
+        <MenuItem onClick={() => handleEdit(pressedTask!)}>edit</MenuItem>
+        <MenuItem onClick={() => handleArchive(pressedTask!)}>archive</MenuItem>
+        <MenuItem
+          onClick={() => handleDelete(pressedTask!)}
+          sx={{ color: tokens.red }}
+        >
+          delete
+        </MenuItem>
       </Menu>
       <AddTIL
         isOpen={Boolean(taskForModal)}

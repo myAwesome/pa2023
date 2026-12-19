@@ -6,8 +6,7 @@ const PhotosSettings = () => {
   return (
     <Grid container spacing={2}>
       <Grid size={12}>
-        <Typography variant="h6">Media Source:</Typography>
-        <Typography>
+        <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
           Photos and videos are loaded from the configured S3 bucket via the
           <code> /media </code>
           API.

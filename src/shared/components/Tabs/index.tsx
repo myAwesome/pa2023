@@ -32,9 +32,8 @@ const Tabs = ({ value, onChange, tabs }: Props) => {
       onChange={(e, newVal) => onChange(tabsToUse[newVal].path)}
       indicatorColor="primary"
       textColor="primary"
-      variant={
-        isMobile ? (tabs.length > 3 ? 'scrollable' : 'fullWidth') : 'standard'
-      }
+      variant={isMobile ? 'scrollable' : 'standard'}
+      scrollButtons={false}
     >
       {tabs.map((t, i) =>
         t.hideOnMobile && isMobile ? null : (

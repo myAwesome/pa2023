@@ -43,6 +43,23 @@ export class PostsHistory extends Service {
           "DATE_FORMAT(date, '%y-%m'), DATE_FORMAT(date, '%M'), DATE_FORMAT(date, '%Y')",
         );
     }
+    if (params.query?.get === 'days') {
+      // Entries per day since `from` (YYYY-MM-DD), for the activity grid.
+      const from = /^\d{4}-\d{2}-\d{2}$/.test(String(params.query?.from))
+        ? String(params.query.from)
+        : dayjs().subtract(16, 'week').format('YYYY-MM-DD');
+      const rows = await knex('posts')
+        .select(
+          knex.raw("DATE_FORMAT(date, '%Y-%m-%d') as d, COUNT(id) as count"),
+        )
+        .where({ user_id: params.user?.id })
+        .where('date', '>=', from)
+        .groupByRaw("DATE_FORMAT(date, '%Y-%m-%d')");
+      return rows.map((row: { d: string; count: number | string }) => ({
+        d: row.d,
+        count: Number(row.count),
+      }));
+    }
     if (params.query?.get === 'labels' && params.query?.y) {
       const posts = await knex('posts')
         .select(
