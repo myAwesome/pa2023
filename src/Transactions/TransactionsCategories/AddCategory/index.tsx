@@ -1,7 +1,7 @@
 import React from 'react';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
-import { Stack } from '@mui/material';
+import { Box } from '@mui/material';
 
 type Props = {
   handleSubmit: (val: string) => void;
@@ -25,25 +25,31 @@ const TransactionsCategoriesCreate = ({
   };
 
   return (
-    <Stack direction="row" gap={2}>
+    <Box
+      component="form"
+      onSubmit={(e: React.FormEvent) => {
+        e.preventDefault();
+        handleSubmit(value);
+      }}
+      sx={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: 2 }}
+    >
       <TextField
         type="text"
-        variant="standard"
+        label="name"
+        autoFocus
         value={value}
         onChange={handleText}
-        fullWidth
+        sx={{ flex: '1 1 200px' }}
       />
-      <Button
-        type="submit"
-        variant="outlined"
-        onClick={() => handleSubmit(value)}
-      >
-        Save
-      </Button>
-      <Button onClick={handleCancel} variant="outlined">
-        Cancel
-      </Button>
-    </Stack>
+      <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
+        <Button onClick={handleCancel} sx={{ color: 'text.secondary' }}>
+          cancel
+        </Button>
+        <Button type="submit" variant="contained" disabled={!value}>
+          save
+        </Button>
+      </Box>
+    </Box>
   );
 };
 

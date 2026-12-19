@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogContent } from '@mui/material';
+import { Dialog, DialogContent, DialogTitle } from '@mui/material';
 import WishForm from '../WishForm';
 import { WishType } from '../../shared/types';
 
@@ -29,8 +29,9 @@ const WishEdit = ({ isOpen, wish, onSubmit, handleClose }: Props) => {
     setValues({ ...values, [e.target.name]: e.target.value });
   };
   return (
-    <Dialog open={isOpen} onClose={handleClose}>
-      <DialogContent>
+    <Dialog open={isOpen} onClose={handleClose} fullWidth maxWidth="sm">
+      <DialogTitle>edit wish</DialogTitle>
+      <DialogContent sx={{ pt: '8px !important' }}>
         <WishForm
           values={values}
           handleChange={handleChange}

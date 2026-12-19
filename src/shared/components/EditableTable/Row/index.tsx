@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { IconButton, TableCell, TableRow, Button } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Close';
-import EditIcon from '@mui/icons-material/Edit';
+import { Box, TableCell, TableRow, Button } from '@mui/material';
+import { textActionSx, tokens } from '../../../config/theme';
 import { MutationFunction, QueryKey } from '@tanstack/react-query';
 import { useDeleteMutation } from '../../../hooks/useDeleteMutation';
 import { ColumnType, TableItemType } from '../../../types/table';
@@ -35,23 +34,29 @@ const Row = ({
   );
   return isDelete ? (
     <TableRow>
-      <TableCell colSpan={2}>
-        <Button
-          fullWidth
-          variant="contained"
-          onClick={() => setIsDelete(false)}
+      <TableCell colSpan={columns.length + 1}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            flexWrap: 'wrap',
+          }}
         >
-          CANCEL
-        </Button>
-      </TableCell>
-      <TableCell colSpan={2}>
-        <Button
-          fullWidth
-          variant="contained"
-          onClick={() => deleteMutation.mutate(item.id)}
-        >
-          DELETE
-        </Button>
+          <Box component="span" sx={{ color: tokens.red, mr: 'auto' }}>
+            delete this row? it can&apos;t be undone.
+          </Box>
+          <Button sx={textActionSx} onClick={() => setIsDelete(false)}>
+            keep
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => deleteMutation.mutate(item.id)}
+          >
+            delete
+          </Button>
+        </Box>
       </TableCell>
     </TableRow>
   ) : (
@@ -62,12 +67,14 @@ const Row = ({
         </TableCell>
       ))}
       <TableCell>
-        <IconButton onClick={() => setIsDelete(true)}>
-          <DeleteIcon />
-        </IconButton>
-        <IconButton onClick={onEditClicked}>
-          <EditIcon />
-        </IconButton>
+        <Box sx={{ display: 'flex', gap: 0.5 }}>
+          <Button sx={textActionSx} onClick={onEditClicked}>
+            edit
+          </Button>
+          <Button sx={textActionSx} onClick={() => setIsDelete(true)}>
+            delete
+          </Button>
+        </Box>
       </TableCell>
     </TableRow>
   );

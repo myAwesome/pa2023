@@ -1,6 +1,7 @@
 import React from 'react';
-import { Button, FormGroup, TextField, Box } from '@mui/material';
+import { Button, TextField, Box } from '@mui/material';
 import { WishType } from '../../shared/types';
+import { tokens } from '../../shared/config/theme';
 
 type Props = {
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -10,84 +11,65 @@ type Props = {
 
 const WishForm = ({ onSubmit, handleChange, values }: Props) => {
   return (
-    <form onSubmit={onSubmit}>
-      <FormGroup
-        sx={{
-          marginBottom: (theme) => theme.spacing(3),
-        }}
-      >
-        <TextField
-          fullWidth
-          value={values.name}
-          name="name"
-          variant="standard"
-          onChange={handleChange}
-          label="Name"
-        />
-      </FormGroup>
-      <FormGroup
-        row
-        sx={{
-          marginBottom: (theme) => theme.spacing(3),
-        }}
-      >
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, maxWidth: 640 }}
+    >
+      <TextField
+        fullWidth
+        autoFocus
+        value={values.name}
+        name="name"
+        onChange={handleChange}
+        label="what"
+      />
+      <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
         <Box
-          style={{ backgroundImage: `url(${values.picture})` }}
+          aria-hidden
           sx={{
-            width: 400,
-            height: 170,
+            flex: 'none',
+            width: 72,
+            height: 72,
+            border: `1px solid ${tokens.border}`,
+            backgroundColor: tokens.bgRaised,
+            backgroundImage: values.picture ? `url(${values.picture})` : 'none',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-            backgroundColor: (theme) => ({
-              xs: '100%',
-              sm: theme.palette.background.paper,
-            }),
-            marginRight: (theme) => theme.spacing(2),
           }}
         />
         <TextField
-          sx={{
-            flex: 1,
-            minWidth: { xs: 'auto', sm: 350 },
-          }}
-          variant="standard"
+          fullWidth
           value={values.picture}
           name="picture"
           onChange={handleChange}
-          label="Link to picture"
+          label="picture link"
         />
-      </FormGroup>
-      <FormGroup
-        row
-        sx={{
-          marginBottom: (theme) => theme.spacing(3),
-        }}
-      >
+      </Box>
+      <Box sx={{ display: 'flex', gap: 2 }}>
         <TextField
-          sx={{ marginRight: (theme) => theme.spacing(2) }}
           type="number"
-          variant="standard"
           value={values.price_from}
           name="price_from"
           onChange={handleChange}
-          label="Price From"
+          label="price from, грн"
+          sx={{ flex: 1 }}
         />
         <TextField
           type="number"
-          variant="standard"
           value={values.price_to}
           name="price_to"
           onChange={handleChange}
-          label="Price To"
+          label="price to, грн"
+          sx={{ flex: 1 }}
         />
-      </FormGroup>
-      <FormGroup>
-        <Button type="submit" fullWidth variant="outlined">
-          Submit
+      </Box>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Button type="submit" variant="contained" disabled={!values.name}>
+          save
         </Button>
-      </FormGroup>
-    </form>
+      </Box>
+    </Box>
   );
 };
 

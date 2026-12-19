@@ -1,15 +1,14 @@
-import { Typography } from '@mui/material';
+import { Box } from '@mui/material';
+import { tokens } from '../../shared/config/theme';
 
 const TableHeadCell = ({ text }: { text: string }) => {
   return (
-    <td align="center">
-      <Typography
-        variant="caption"
-        sx={{ color: (theme) => theme.palette.text.secondary, padding: 1 }}
-      >
-        {text}
-      </Typography>
-    </td>
+    <Box
+      component="th"
+      sx={{ fontSize: 11, fontWeight: 400, color: tokens.textDim, py: 0.5 }}
+    >
+      {text.toLowerCase()}
+    </Box>
   );
 };
 

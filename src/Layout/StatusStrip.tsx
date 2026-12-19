@@ -1,16 +1,13 @@
 import React from 'react';
-import dayjs from 'dayjs';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Link } from '@mui/material';
 import { tokens } from '../shared/config/theme';
+import { shortAge } from '../shared/utils/time';
 import useStatusData from './useStatusData';
 
 const label = { display: 'inline-block', width: '10ch', flex: 'none' };
 
-const ago = (date: string) => {
-  const days = dayjs().diff(dayjs(date), 'day');
-  return days >= 14 ? `${Math.floor(days / 7)}w` : `${days}d`;
-};
+const ago = (date: string) => shortAge(date, true);
 
 // Desktop: two lines ("▸ doing", "! overdue"). Phone: one row of pills you scroll sideways.
 const StatusStrip = () => {

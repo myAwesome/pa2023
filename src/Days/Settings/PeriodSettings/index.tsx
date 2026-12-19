@@ -1,10 +1,7 @@
 import React from 'react';
-import { Button, Collapse, IconButton, Typography } from '@mui/material';
+import { Box, Button, Collapse } from '@mui/material';
 import Grid from '@mui/material/Grid';
-import AddIcon from '@mui/icons-material/Add';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import SyncIcon from '@mui/icons-material/Sync';
+import { textActionSx } from '../../../shared/config/theme';
 import { useQuery } from '@tanstack/react-query';
 import EditableTable from '../../../shared/components/EditableTable';
 import {
@@ -85,39 +82,58 @@ const PeriodSettings = () => {
   return (
     <Grid container spacing={2}>
       <Grid size={12}>
-        <Button
-          sx={{ textTransform: 'initial', padding: 0, color: 'inherit' }}
-          endIcon={isOpen ? <ExpandLess /> : <ExpandMore />}
-          onClick={() => setIsOpen((prev) => !prev)}
-        >
-          <Typography variant="h6">My periods:</Typography>
-        </Button>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
+          <Button
+            sx={textActionSx}
+            onClick={() => {
+              setIsOpen(true);
+              setIsAdd(true);
+            }}
+          >
+            + add
+          </Button>
+          <Button
+            sx={textActionSx}
+            onClick={handlePopulateLocationDetails}
+            disabled={isPopulating}
+            title="Populate lat/lon for location periods"
+          >
+            {isPopulating ? 'syncing…' : 'sync lat/lon'}
+          </Button>
+          <Button
+            sx={{ ...textActionSx, ml: 'auto' }}
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen((prev) => !prev)}
+          >
+            {isOpen ? '[-] collapse' : '[+] show all'}
+          </Button>
+        </Box>
         <Collapse in={isOpen} collapsedSize={210}>
           <EditableTable
             items={periodsData.data}
             columns={[
-              { name: 'name', label: 'Name', type: 'string' },
+              { name: 'name', label: 'name', type: 'string' },
               {
                 name: 'start',
-                label: 'Start date',
+                label: 'start',
                 type: 'date',
                 render: (row) => row.start.slice(0, 10),
               },
               {
                 name: 'end',
-                label: 'End date',
+                label: 'end',
                 type: 'nullable-date',
                 render: (row) => (row.end ? row.end.slice(0, 10) : ''),
               },
               {
                 name: 'is_location',
-                label: 'Location period',
+                label: 'location',
                 type: 'boolean',
-                render: (row) => (row.is_location ? 'Yes' : 'No'),
+                render: (row) => (row.is_location ? 'yes' : '–'),
               },
               {
                 name: 'location_details',
-                label: 'Lat,Lon',
+                label: 'lat,lon',
                 type: 'string',
                 render: (row) => row.location_details || '',
               },
@@ -139,16 +155,6 @@ const PeriodSettings = () => {
             getNewItemFn={(v: any) => v}
             deleteMutationFn={deletePeriod}
           />
-          <IconButton onClick={() => setIsAdd(true)}>
-            <AddIcon />
-          </IconButton>
-          <IconButton
-            onClick={handlePopulateLocationDetails}
-            disabled={isPopulating}
-            title="Populate lat/lon for location periods"
-          >
-            <SyncIcon />
-          </IconButton>
         </Collapse>
       </Grid>
     </Grid>

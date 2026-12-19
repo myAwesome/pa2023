@@ -1,15 +1,6 @@
 import React from 'react';
-import {
-  TextField,
-  Button,
-  Select,
-  InputLabel,
-  MenuItem,
-  FormControl,
-  Switch,
-  FormControlLabel,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
+import { Checkbox, FormControlLabel, MenuItem, TextField } from '@mui/material';
+import { FormActions, FormRow } from '../../shared/components/FormRow';
 import { WatchItemType } from '../../shared/types';
 
 type Props = {
@@ -17,7 +8,7 @@ type Props = {
     vals: Omit<WatchItemType, 'last_seen' | 'id' | 'created_at'>,
   ) => void;
   handleCancel: () => void;
-  handleRemove: () => void;
+  handleRemove?: () => void;
   initialValues: Omit<WatchItemType, 'id'> | null;
 };
 
@@ -68,109 +59,58 @@ const AddWatch = ({
         });
       }}
     >
-      <Grid container spacing={2} alignItems="flex-end">
-        <Grid
-          size={{
-            md: 4,
-            xs: 12,
-          }}
+      <FormRow>
+        <TextField
+          name="name"
+          label="name"
+          autoFocus
+          value={watch.name}
+          onChange={(e) => setWatch({ ...watch, name: e.target.value })}
+          sx={{ flexGrow: '3 !important' }}
+        />
+        <TextField
+          name="rating"
+          type="number"
+          label="rating 0–10"
+          value={watch.rating}
+          slotProps={{ htmlInput: { min: 0, max: 10 } }}
+          onChange={(e) =>
+            setWatch({ ...watch, rating: Number(e.target.value) })
+          }
+          sx={{ maxWidth: 120 }}
+        />
+        <TextField
+          select
+          label="type"
+          value={watch.type}
+          onChange={(e) =>
+            setWatch({
+              ...watch,
+              type: e.target.value as WatchItemType['type'],
+            })
+          }
+          sx={{ maxWidth: 160 }}
         >
-          <TextField
-            name="name"
-            fullWidth
-            label="Name"
-            variant="standard"
-            value={watch.name}
-            onChange={(e) => setWatch({ ...watch, name: e.target.value })}
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 1,
-            xs: 4,
-            sm: 2,
-          }}
-        >
-          <TextField
-            name="rating"
-            fullWidth
-            type="number"
-            variant="standard"
-            label="Rating (1-10)"
-            value={watch.rating}
-            onChange={(e) =>
-              setWatch({ ...watch, rating: Number(e.target.value) })
-            }
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 2,
-            xs: 4,
-            sm: 2,
-          }}
-        >
-          <FormControl fullWidth>
-            <InputLabel id="type-label" sx={{ top: '7px' }}>
-              Type
-            </InputLabel>
-            <Select
-              labelId="type-label"
-              value={watch.type}
-              onChange={(e) =>
-                setWatch({
-                  ...watch,
-                  type: e.target.value as
-                    | 'movie'
-                    | 'series'
-                    | 'mini-series'
-                    | 'cartoon',
-                })
-              }
-              variant="standard"
-            >
-              <MenuItem value="movie">Movie</MenuItem>
-              <MenuItem value="series">Series</MenuItem>
-              <MenuItem value="mini-series">Mini-series</MenuItem>
-              <MenuItem value="cartoon">Cartoon</MenuItem>
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid
-          size={{
-            md: 1,
-            xs: 4,
-            sm: 2,
-          }}
-        >
-          <FormControl fullWidth>
-            <FormControlLabel
-              value="is_seen"
-              control={
-                <Switch
-                  checked={watch.is_seen}
-                  onChange={() =>
-                    setWatch({ ...watch, is_seen: !watch.is_seen })
-                  }
-                />
-              }
-              label="Seen"
-              labelPlacement="top"
+          <MenuItem value="movie">movie</MenuItem>
+          <MenuItem value="series">series</MenuItem>
+          <MenuItem value="mini-series">mini-series</MenuItem>
+          <MenuItem value="cartoon">cartoon</MenuItem>
+        </TextField>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={watch.is_seen}
+              onChange={() => setWatch({ ...watch, is_seen: !watch.is_seen })}
             />
-          </FormControl>
-        </Grid>
-        <Grid
-          size={{
-            md: 4,
-            xs: 12,
-            sm: 6,
-          }}
-        >
-          <Button onClick={handleRemove}>Remove</Button>
-          <Button type="submit">Submit</Button>
-          <Button onClick={handleCancel}>Cancel</Button>
-        </Grid>
-      </Grid>
+          }
+          label="seen"
+        />
+        <FormActions
+          onCancel={handleCancel}
+          onDelete={handleRemove}
+          saveDisabled={!watch.name}
+        />
+      </FormRow>
     </form>
   );
 };

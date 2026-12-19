@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { Box } from '@mui/material';
 import Tabs from '../shared/components/Tabs';
 
 function Transactions() {
@@ -13,30 +14,30 @@ function Transactions() {
         onChange={setActiveTab}
         tabs={[
           {
-            label: 'List',
-            mobile: { label: 'List' },
+            label: 'list',
+            mobile: { label: 'list' },
             path: '/transactions/list',
           },
           {
-            label: 'Add',
-            mobile: { label: 'Add' },
+            label: 'add',
+            mobile: { label: 'add' },
             path: '/transactions/add',
             hideOnMobile: true,
           },
           {
-            label: 'Categories',
-            mobile: { label: 'Cats' },
+            label: 'categories',
+            mobile: { label: 'categories' },
             path: '/transactions/categories',
           },
           {
-            label: 'Statistics',
-            mobile: { label: 'Stats' },
+            label: 'stats',
+            mobile: { label: 'stats' },
             path: '/transactions/statistics',
           },
         ]}
       />
-      <br /> <br />
-      <Suspense fallback={<div>Loading...</div>}>
+      <Box sx={{ height: 24 }} />
+      <Suspense fallback={<Box sx={{ color: 'text.secondary' }}>loading…</Box>}>
         <Outlet />
       </Suspense>
     </div>

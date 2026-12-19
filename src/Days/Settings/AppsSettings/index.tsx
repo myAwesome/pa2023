@@ -3,7 +3,6 @@ import {
   Checkbox,
   FormControlLabel,
   FormGroup,
-  Paper,
   Typography,
 } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,15 +14,15 @@ import {
 } from '../../../shared/hooks/useUserApps';
 
 const APP_LABELS: Record<AppKey, string> = {
-  days: 'Days',
-  projects: 'Projects',
-  'last-time': 'Last Time',
-  countdown: 'Countdown',
-  notes: 'Notes',
-  watch: 'Watch',
-  'world-map': 'World Map',
-  transactions: 'Transactions',
-  wishlist: 'Wishlist',
+  days: 'days',
+  projects: 'projects',
+  'last-time': 'last time',
+  countdown: 'countdown',
+  notes: 'notes',
+  watch: 'watch',
+  'world-map': 'world map',
+  transactions: 'transactions',
+  wishlist: 'wishlist',
 };
 
 const AppsSettings = () => {
@@ -50,11 +49,11 @@ const AppsSettings = () => {
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 2 }}>
-      <Typography variant="subtitle1" gutterBottom>
-        Apps
+    <>
+      <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+        Pick which apps show in the menu.
       </Typography>
-      <FormGroup>
+      <FormGroup row sx={{ columnGap: 2 }}>
         {ALL_APP_KEYS.map((key) => (
           <FormControlLabel
             key={key}
@@ -69,7 +68,7 @@ const AppsSettings = () => {
           />
         ))}
       </FormGroup>
-    </Paper>
+    </>
   );
 };
 

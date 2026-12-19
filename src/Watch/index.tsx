@@ -1,22 +1,6 @@
 import React from 'react';
-import {
-  Divider,
-  IconButton,
-  List,
-  Popover,
-  TextField,
-  Button,
-  Stack,
-  InputLabel,
-  Select,
-  MenuItem,
-  FormControl,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
+import { Box, Popover, TextField, Button, MenuItem } from '@mui/material';
 import dayjs from 'dayjs';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowUpward from '@mui/icons-material/ArrowUpward';
-import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import { useQuery } from '@tanstack/react-query';
 import {
   getWatch,
@@ -29,6 +13,9 @@ import { useCreateMutation } from '../shared/hooks/useCreateMutation';
 import { useDeleteMutation } from '../shared/hooks/useDeleteMutation';
 import { WatchItemType } from '../shared/types';
 import { dateToMySQLFormat } from '../shared/utils/mappers';
+import { textActionSx, tokens } from '../shared/config/theme';
+import PageHeader from '../shared/components/PageHeader';
+import Panel from '../shared/components/Panel';
 import WatchEntry from './WatchEntry';
 import AddWatch from './AddWatch';
 
@@ -43,7 +30,7 @@ const Watch = () => {
   const [filterSeen, setFilterSeen] = React.useState('all');
   const [sortBy, setSortBy] = React.useState('none');
   const [sortDir, setSortDir] = React.useState<'asc' | 'desc'>('asc');
-  const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
+  const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [itemToUpdate, setItemToUpdate] = React.useState<WatchItemType | null>(
     null,
   );
@@ -105,10 +92,11 @@ const Watch = () => {
   );
 
   const handleListItemClick = (
-    e: React.MouseEvent<HTMLDivElement>,
+    e: React.MouseEvent<HTMLElement>,
     item: WatchItemType,
   ) => {
     e.stopPropagation();
+    setUpdateDate(dayjs().format('YYYY-MM-DDTHH:mm'));
     setAnchorEl(e.currentTarget);
     setItemToUpdate(item);
   };
@@ -163,136 +151,139 @@ const Watch = () => {
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
 
+  const items: WatchItemType[] = Array.isArray(watchData.data)
+    ? watchData.data
+    : [];
+  const seenCount = items.filter((item) => item.is_seen).length;
+
   return (
-    <div>
-      <h1>Big screen, small screen, any screen</h1>
-      <Stack alignItems="center" gap={2} direction="row">
-        <IconButton onClick={handleAdd}>
-          <AddIcon />
-        </IconButton>
-        <FormControl fullWidth>
-          <InputLabel id="type-label">Category</InputLabel>
-          <Select
-            labelId="type-label"
-            value={filterType}
-            margin="none"
-            onChange={(e) => setFilterType(e.target.value)}
-            variant="standard"
-          >
-            <MenuItem value="all">All</MenuItem>
-            <MenuItem value="movie">Movie</MenuItem>
-            <MenuItem value="series">Series</MenuItem>
-            <MenuItem value="mini-series">Mini-series</MenuItem>
-            <MenuItem value="cartoon">Cartoon</MenuItem>
-          </Select>
-        </FormControl>
-        <FormControl fullWidth>
-          <InputLabel id="seen-label">Is seen</InputLabel>
-          <Select
-            labelId="seen-label"
-            value={filterSeen}
-            margin="none"
-            onChange={(e) => setFilterSeen(e.target.value)}
-            variant="standard"
-          >
-            <MenuItem value="all">All</MenuItem>
-            <MenuItem value="seen">Only seen</MenuItem>
-            <MenuItem value="not_seen">Only not seen</MenuItem>
-          </Select>
-        </FormControl>
-        <FormControl fullWidth>
-          <InputLabel id="sort-label">Sort by</InputLabel>
-          <Select
-            labelId="sort-label"
-            value={sortBy}
-            margin="none"
-            onChange={(e) => setSortBy(e.target.value)}
-            variant="standard"
-          >
-            <MenuItem value="none">None</MenuItem>
-            <MenuItem value="name">Name</MenuItem>
-            <MenuItem value="rating">Rating</MenuItem>
-            <MenuItem value="last_seen">Last seen</MenuItem>
-          </Select>
-        </FormControl>
-        <IconButton
+    <Box sx={{ maxWidth: 860 }}>
+      <PageHeader
+        title="watch"
+        meta={`${items.length} titles · ${seenCount} seen`}
+        actions={
+          <Button variant="contained" onClick={handleAdd}>
+            + add
+          </Button>
+        }
+      />
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          gap: 2,
+          mb: 3,
+          '& .MuiFormControl-root': { flex: '1 1 90px', maxWidth: 200 },
+        }}
+      >
+        <TextField
+          select
+          label="category"
+          value={filterType}
+          onChange={(e) => setFilterType(e.target.value)}
+        >
+          <MenuItem value="all">all</MenuItem>
+          <MenuItem value="movie">movie</MenuItem>
+          <MenuItem value="series">series</MenuItem>
+          <MenuItem value="mini-series">mini-series</MenuItem>
+          <MenuItem value="cartoon">cartoon</MenuItem>
+        </TextField>
+        <TextField
+          select
+          label="seen"
+          value={filterSeen}
+          onChange={(e) => setFilterSeen(e.target.value)}
+        >
+          <MenuItem value="all">all</MenuItem>
+          <MenuItem value="seen">seen</MenuItem>
+          <MenuItem value="not_seen">not seen</MenuItem>
+        </TextField>
+        <TextField
+          select
+          label="sort"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <MenuItem value="none">none</MenuItem>
+          <MenuItem value="name">name</MenuItem>
+          <MenuItem value="rating">rating</MenuItem>
+          <MenuItem value="last_seen">last seen</MenuItem>
+        </TextField>
+        <Button
+          aria-label={sortDir === 'asc' ? 'ascending' : 'descending'}
           onClick={() =>
             setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'))
           }
+          sx={{ ...textActionSx, fontSize: 14 }}
         >
-          {sortDir === 'asc' ? <ArrowUpward /> : <ArrowDownward />}
-        </IconButton>
-      </Stack>
+          {sortDir === 'asc' ? '[↑]' : '[↓]'}
+        </Button>
+      </Box>
       {isAdd || (isEdit && itemToEdit) ? (
-        <AddWatch
-          handleSubmit={handleSubmit}
-          initialValues={itemToEdit}
-          handleCancel={handleCancel}
-          handleRemove={handleRemove}
-        />
+        <Panel title={isAdd ? 'new' : 'edit'} sx={{ mb: 3 }}>
+          <AddWatch
+            key={isAdd ? 'new' : itemToEdit?.id}
+            handleSubmit={handleSubmit}
+            initialValues={isAdd ? null : itemToEdit}
+            handleCancel={handleCancel}
+            handleRemove={isAdd ? undefined : handleRemove}
+          />
+        </Panel>
       ) : null}
       {watchData.isLoading ? (
-        'Loading...'
+        <Box sx={{ color: tokens.textDim }}>loading…</Box>
       ) : (
-        <List>
-          {watchData.data?.map((item: WatchItemType) => (
-            <React.Fragment key={item.id}>
-              <WatchEntry
-                item={item}
-                handleItemClicked={handleItemClicked}
-                handleListItemClick={handleListItemClick}
-              />
-              <Divider />
-            </React.Fragment>
+        <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+          {items.map((item) => (
+            <WatchEntry
+              key={item.id}
+              item={item}
+              handleItemClicked={handleItemClicked}
+              handleListItemClick={handleListItemClick}
+            />
           ))}
-        </List>
+        </Box>
       )}
       <Popover
         id={id}
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-        transformOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       >
-        <Grid container spacing={1}>
-          <Grid>
-            <TextField
-              fullWidth
-              name="update Date"
-              variant="standard"
-              value={updateDate}
-              onChange={(e) => setUpdateDate(e.target.value)}
-              type="datetime-local"
-              InputProps={{
-                sx: { colorScheme: (theme) => theme.palette.mode },
-              }}
-            />
-          </Grid>
-          <Grid>
-            <Button
-              onClick={() => {
-                if (!itemToUpdate?.id) {
-                  return;
-                }
-                updateMutation.mutate({
-                  id: itemToUpdate.id,
-                  last_seen: dateToMySQLFormat(updateDate),
-                });
-              }}
-            >
-              OK
-            </Button>
-          </Grid>
-        </Grid>
+        <Box
+          component="form"
+          onSubmit={(e: React.FormEvent) => {
+            e.preventDefault();
+            if (!itemToUpdate?.id) {
+              return;
+            }
+            updateMutation.mutate({
+              id: itemToUpdate.id,
+              last_seen: dateToMySQLFormat(updateDate),
+            });
+          }}
+          sx={{ p: 2, display: 'flex', alignItems: 'flex-end', gap: 2 }}
+        >
+          <TextField
+            name="update Date"
+            label="seen at"
+            value={updateDate}
+            onChange={(e) => setUpdateDate(e.target.value)}
+            type="datetime-local"
+            slotProps={{
+              inputLabel: { shrink: true },
+              input: { sx: { colorScheme: 'dark' } },
+            }}
+          />
+          <Button variant="contained" type="submit">
+            seen
+          </Button>
+        </Box>
       </Popover>
-    </div>
+    </Box>
   );
 };
 export default Watch;

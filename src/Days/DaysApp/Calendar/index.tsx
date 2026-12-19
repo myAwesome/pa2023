@@ -1,10 +1,9 @@
 import React from 'react';
 import dayjs from 'dayjs';
-import { Typography } from '@mui/material';
-import Table from '../../../shared/components/Table';
+import { Box } from '@mui/material';
+import { tokens } from '../../../shared/config/theme';
 import { getCalendar } from '../../../shared/utils/calendar';
 import { LabelType, PostType } from '../../../shared/types';
-import CalendarCell from './Cell';
 
 type Props = {
   year: string;
@@ -13,15 +12,7 @@ type Props = {
   labels: LabelType[];
 };
 
-const columns = [
-  { title: 'Mon', field: 0, render: CalendarCell },
-  { title: 'Tue', field: 1, render: CalendarCell },
-  { title: 'Wed', field: 2, render: CalendarCell },
-  { title: 'Thu', field: 3, render: CalendarCell },
-  { title: 'Fri', field: 4, render: CalendarCell },
-  { title: 'Sat', field: 5, render: CalendarCell },
-  { title: 'Sun', field: 6, render: CalendarCell },
-];
+const DAY_NAMES = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'];
 
 const thisYear = new Date().getFullYear();
 const thisMonth = new Date().getMonth() + 1;
@@ -56,13 +47,104 @@ const Calendar = ({ year, month, posts, labels }: Props) => {
     setData(dataToSet);
   }, [year, month, posts]);
 
+  const today = dayjs();
+  const shownYear = Number(year || thisYear);
+  const shownMonth = Number(month || thisMonth);
+
   return (
-    <div>
-      <Typography variant="h6">
-        {year || thisYear}-{month || thisMonth}
-      </Typography>
-      <Table columns={columns} data={data} size="small" />
-    </div>
+    <Box>
+      <Box sx={{ mb: 1, fontSize: 13, color: tokens.textDim }}>
+        {shownYear}-{String(shownMonth).padStart(2, '0')}
+      </Box>
+      <Box
+        role="grid"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+          gap: '2px',
+        }}
+      >
+        {DAY_NAMES.map((d) => (
+          <Box
+            key={d}
+            role="columnheader"
+            sx={{
+              fontSize: 12,
+              color: tokens.textDim,
+              textAlign: 'center',
+              py: 0.5,
+            }}
+          >
+            {d}
+          </Box>
+        ))}
+        {data.flat().map((cell, i) => {
+          const day = cell.date
+            ? Number(String(cell.date).split('-')[0])
+            : null;
+          const isToday =
+            !!day &&
+            today.year() === shownYear &&
+            today.month() + 1 === shownMonth &&
+            today.date() === day;
+          return (
+            <Box
+              key={i}
+              role="gridcell"
+              onClick={() => {
+                if (!cell.isEmpty && 'id' in cell) {
+                  window.location.hash = `#${(cell as { id?: number }).id}`;
+                }
+              }}
+              sx={{
+                minHeight: { xs: 44, md: 64 },
+                p: 0.5,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                backgroundColor: !day
+                  ? 'transparent'
+                  : cell.isEmpty
+                    ? tokens.bg
+                    : tokens.bgRaised,
+                border: day
+                  ? `1px solid ${isToday ? tokens.accent : tokens.divider}`
+                  : 'none',
+                cursor: cell.isEmpty ? 'default' : 'pointer',
+                '&:hover': cell.isEmpty ? {} : { borderColor: tokens.accent },
+              }}
+            >
+              <Box
+                sx={{
+                  fontSize: 12,
+                  textAlign: 'right',
+                  color: cell.isEmpty ? tokens.textDim : tokens.text,
+                }}
+              >
+                {day || ''}
+              </Box>
+              {!cell.isEmpty && cell.labels?.length ? (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '2px' }}>
+                  {cell.labels.map((l) =>
+                    l ? (
+                      <Box
+                        key={l.id}
+                        title={l.name}
+                        sx={{
+                          width: 8,
+                          height: 8,
+                          backgroundColor: l.color_active || l.color,
+                        }}
+                      />
+                    ) : null,
+                  )}
+                </Box>
+              ) : null}
+            </Box>
+          );
+        })}
+      </Box>
+    </Box>
   );
 };
 

@@ -4,6 +4,7 @@ import Modal from '@mui/material/Modal';
 import { useUpdateMutation } from '../../shared/hooks/useUpdateMutation';
 import { editTask } from '../../shared/api/routes';
 import { TaskType } from '../../shared/types';
+import { tokens } from '../../shared/config/theme';
 
 type Props = {
   isOpen: boolean;
@@ -50,26 +51,43 @@ const AddTIL = ({ isOpen, handleClose, task, projectId }: Props) => {
           transform: 'translate(-50%, -50%)',
 
           position: 'absolute',
-          width: 400,
-          backgroundColor: (theme) => theme.palette.background.paper,
-          border: '2px solid #000',
-          boxShadow: (theme) => theme.shadows[5],
-          padding: (theme) => theme.spacing(2, 4, 3),
+          width: 'min(440px, calc(100vw - 32px))',
+          backgroundColor: tokens.bg,
+          border: `1px solid ${tokens.borderStrong}`,
+          p: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
         }}
       >
-        <h2 id="simple-modal-title">{task ? task.body : ''}</h2>
+        <Box
+          component="h2"
+          id="simple-modal-title"
+          sx={{ m: 0, fontSize: 15, fontWeight: 600 }}
+        >
+          <Box component="span" sx={{ color: tokens.textDim, fontWeight: 400 }}>
+            today I learned ·{' '}
+          </Box>
+          {task ? task.body : ''}
+        </Box>
         <TextField
           multiline
           name="description"
           fullWidth
-          label="Description"
+          label="what did you learn?"
+          minRows={3}
+          autoFocus
           value={value}
-          variant="standard"
           onChange={(e) => setValue(e.target.value)}
         />
-        <Button onClick={submitTIL} fullWidth>
-          Submit
-        </Button>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+          <Button onClick={handleClose} sx={{ color: 'text.secondary' }}>
+            cancel
+          </Button>
+          <Button variant="contained" onClick={submitTIL} disabled={!value}>
+            save
+          </Button>
+        </Box>
       </Box>
     </Modal>
   );

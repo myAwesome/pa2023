@@ -13,12 +13,14 @@ const PostLabel = ({ isActive, label, onClick, noMargin }: Props) => {
   return (
     <Box
       sx={{
-        height: 22,
-        width: 22,
-        borderRadius: '50%',
+        height: 20,
+        width: 20,
+        fontSize: 12,
+        fontWeight: 600,
         display: 'inline-flex',
         margin: noMargin ? '0' : '0 4px -6px',
-        color: isActive ? 'white' : 'black',
+        color: '#111',
+        opacity: isActive ? 1 : 0.55,
         backgroundColor: isActive ? label.color_active : label.color,
         cursor: 'pointer',
         alignItems: 'center',

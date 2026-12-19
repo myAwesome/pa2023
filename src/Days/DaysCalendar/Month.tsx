@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
+import { tokens } from '../../shared/config/theme';
 import dayjs from 'dayjs';
 import { getCalendar } from '../../shared/utils/calendar';
 import { LabelType, PeriodType, YearLabelsType } from '../../shared/types';
@@ -35,11 +36,21 @@ const Month = ({
 
   return (
     <Box>
-      <Typography textAlign="center" color="secondary">
-        {monthName}
-      </Typography>
+      <Box
+        component="h3"
+        sx={{
+          m: 0,
+          mb: 0.5,
+          px: 0.5,
+          fontSize: 13,
+          fontWeight: 500,
+          color: tokens.accent,
+        }}
+      >
+        {monthName.toLowerCase()}
+      </Box>
 
-      <table>
+      <table style={{ borderCollapse: 'separate', borderSpacing: 2 }}>
         <thead>
           <tr>
             <TableHeadCell text="M" />
@@ -98,10 +109,12 @@ const Month = ({
                   <td key={j} align="center">
                     <span
                       style={{
-                        width: 24,
+                        width: 26,
                         height: 24,
-                        borderRadius: '100%',
+                        lineHeight: '24px',
+                        fontSize: 12,
                         display: 'inline-block',
+                        color: day?.date ? tokens.textSoft : 'inherit',
                         backgroundColor: selectedLabel
                           ? day?.labels?.includes(selectedLabel.id)
                             ? selectedLabel?.color_active

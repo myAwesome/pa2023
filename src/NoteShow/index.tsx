@@ -1,14 +1,20 @@
-import React, { Fragment } from 'react';
-import AddIcon from '@mui/icons-material/Add';
-import { IconButton, ListItem, Menu, Paper, Typography } from '@mui/material';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+import React from 'react';
+import { Box, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { Link as RouterLink, useParams } from 'react-router-dom';
 import { useUpdateMutation } from '../shared/hooks/useUpdateMutation';
 import { useCreateMutation } from '../shared/hooks/useCreateMutation';
 import { useDeleteMutation } from '../shared/hooks/useDeleteMutation';
-import { deleteNote, getNotes, postNote, editNote } from '../shared/api/routes';
-import { NoteType } from '../shared/types';
+import {
+  deleteNote,
+  getNoteCategories,
+  getNotes,
+  postNote,
+  editNote,
+} from '../shared/api/routes';
+import { NoteCategoryType, NoteType } from '../shared/types';
+import { textActionSx, tokens } from '../shared/config/theme';
+import PageHeader from '../shared/components/PageHeader';
 import AddNote from './AddNote';
 
 type NotePatchPayload = {
@@ -26,11 +32,15 @@ const formatDate = (dateString: string) => {
 
 const NoteCategoryShow = () => {
   const params = useParams();
-  const [menuAnchorElement, setMenuAnchorElement] =
-    React.useState<HTMLButtonElement | null>(null);
-  const [pressedNote, setPressedNote] = React.useState<NoteType | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<number | null>(
+    null,
+  );
   const [isAdd, setIsAdd] = React.useState(false);
   const [noteToEdit, setNoteToEdit] = React.useState<NoteType | null>(null);
+  const categoriesData = useQuery({
+    queryKey: ['note_categories'],
+    queryFn: getNoteCategories,
+  });
   const notesData = useQuery({
     queryKey: ['notes', params.id],
     queryFn: () => getNotes(params.id || 0),
@@ -51,16 +61,11 @@ const NoteCategoryShow = () => {
     () => setIsAdd(false),
   );
 
-  const handleMenuClose = () => {
-    setPressedNote(null);
-    setMenuAnchorElement(null);
-  };
-
   const deleteMutation = useDeleteMutation(
     (id: number) => deleteNote(id),
     ['notes', params.id],
     null,
-    handleMenuClose,
+    () => {},
   );
 
   const handleSubmit = (
@@ -86,105 +91,140 @@ const NoteCategoryShow = () => {
     setNoteToEdit(null);
   };
 
-  const handleMoreClick = (note: NoteType, element: HTMLButtonElement) => {
-    setPressedNote(note);
-    setMenuAnchorElement(element);
-  };
+  const notes: NoteType[] = Array.isArray(notesData.data) ? notesData.data : [];
+  const category = (
+    Array.isArray(categoriesData.data) ? categoriesData.data : []
+  ).find((c: NoteCategoryType) => String(c.id) === String(params.id));
 
   return (
-    <div>
-      <IconButton
-        onClick={() => {
-          setIsAdd(true);
-          setNoteToEdit(null);
-        }}
-      >
-        <AddIcon />
-      </IconButton>
-      {notesData.isLoading ? (
-        <div>Loading...</div>
-      ) : (
-        notesData.data.map((note: NoteType, index: number) => (
-          <Paper
-            key={note.id}
-            sx={{
-              position: 'relative',
-              padding: (theme) => theme.spacing(2),
-              textAlign: 'left',
-              color: (theme) => theme.palette.text.secondary,
-              wordBreak: 'break-word',
-              marginBottom: (theme) => theme.spacing(2),
-              paddingBottom: (theme) => theme.spacing(5),
+    <Box sx={{ maxWidth: 760 }}>
+      <PageHeader
+        title={
+          <>
+            <Box
+              component={RouterLink}
+              to="/notes"
+              sx={{
+                color: tokens.textDim,
+                textDecoration: 'none',
+                fontWeight: 400,
+                '&:hover': { color: tokens.accent },
+              }}
+            >
+              notes /
+            </Box>{' '}
+            {category?.name || ''}
+          </>
+        }
+        meta={`${notes.length} notes`}
+        actions={
+          <Button
+            variant="contained"
+            onClick={() => {
+              setIsAdd(true);
+              setNoteToEdit(null);
             }}
           >
-            <Typography
+            + add
+          </Button>
+        }
+      />
+      {notesData.isLoading ? (
+        <Box sx={{ color: tokens.textDim }}>loading…</Box>
+      ) : (
+        <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+          {notes.map((note, index) => (
+            <Box
+              component="li"
+              key={note.id}
               sx={{
-                marginRight: 20,
+                display: 'grid',
+                gridTemplateColumns: '32px 1fr',
+                columnGap: 1.5,
+                py: 2,
+                borderBottom: `1px solid ${tokens.divider}`,
               }}
             >
-              {index + 1}{' '}
-              {note.body.split('\n').map((item, key) => (
-                <Fragment key={key}>
-                  {item}
-                  <br />
-                </Fragment>
-              ))}
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{
-                position: 'absolute',
-                bottom: (theme) => theme.spacing(1),
-                left: (theme) => theme.spacing(2),
-                color: (theme) => theme.palette.text.disabled,
-                fontSize: '0.75rem',
-              }}
-            >
-              Created: {formatDate(note.created_at)} | Updated:{' '}
-              {formatDate(note.updated_at)}
-            </Typography>
-            <IconButton
-              onClick={(event) => handleMoreClick(note, event.currentTarget)}
-              sx={{
-                padding: (theme) => theme.spacing(0.5),
-                position: 'absolute',
-                bottom: 11,
-                right: 0,
-              }}
-            >
-              <MoreVertIcon />
-            </IconButton>
-          </Paper>
-        ))
+              <Box sx={{ color: tokens.textDim, fontSize: 13, pt: '2px' }}>
+                {String(index + 1).padStart(2, '0')}
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Box
+                  sx={{
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    lineHeight: 1.65,
+                  }}
+                >
+                  {note.body}
+                </Box>
+                <Box
+                  sx={{
+                    mt: 1,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    columnGap: 1.5,
+                    fontSize: 12,
+                    color: tokens.textDim,
+                  }}
+                >
+                  <span>
+                    {formatDate(note.created_at)}
+                    {note.updated_at &&
+                    formatDate(note.updated_at) !== formatDate(note.created_at)
+                      ? ` · edited ${formatDate(note.updated_at)}`
+                      : ''}
+                  </span>
+                  <Box sx={{ display: 'flex', gap: 0.5, ml: 'auto' }}>
+                    {confirmDeleteId === note.id ? (
+                      <>
+                        <Button
+                          sx={textActionSx}
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          keep
+                        </Button>
+                        <Button
+                          sx={{ ...textActionSx, color: tokens.red }}
+                          onClick={() => {
+                            setConfirmDeleteId(null);
+                            deleteMutation.mutate(note.id);
+                          }}
+                        >
+                          delete for good
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          sx={textActionSx}
+                          onClick={() => setNoteToEdit(note)}
+                        >
+                          edit
+                        </Button>
+                        <Button
+                          sx={textActionSx}
+                          onClick={() => setConfirmDeleteId(note.id)}
+                        >
+                          delete
+                        </Button>
+                      </>
+                    )}
+                  </Box>
+                </Box>
+              </Box>
+            </Box>
+          ))}
+        </Box>
       )}
-      <Menu
-        anchorEl={menuAnchorElement}
-        open={Boolean(menuAnchorElement)}
-        onClose={handleMenuClose}
-      >
-        <ListItem
-          onClick={() => {
-            setNoteToEdit(pressedNote);
-            handleMenuClose();
-          }}
-        >
-          Edit
-        </ListItem>
-        <ListItem
-          onClick={() => {
-            deleteMutation.mutate(pressedNote!.id);
-          }}
-        >
-          Delete
-        </ListItem>
-      </Menu>
       <AddNote
         isOpen={isAdd || !!noteToEdit}
         handleSubmit={handleSubmit}
         handleCancel={handleCancel}
         initialValue={noteToEdit?.body || ''}
       />
-    </div>
+    </Box>
   );
 };
 

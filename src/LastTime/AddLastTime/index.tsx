@@ -1,6 +1,5 @@
 import React from 'react';
-import { TextField, Button } from '@mui/material';
-import Grid from '@mui/material/Grid';
+import { Box, TextField, Button } from '@mui/material';
 import { LastTimeItemType } from '../../shared/types';
 
 type Props = {
@@ -8,7 +7,7 @@ type Props = {
     vals: Omit<LastTimeItemType, 'expired' | 'id' | 'date'>,
   ) => void;
   handleCancel: () => void;
-  handleRemove: () => void;
+  handleRemove?: () => void;
   initialValues: Omit<LastTimeItemType, 'expired'> | null;
 };
 
@@ -49,51 +48,44 @@ const AddLastTime = ({
         });
       }}
     >
-      <Grid container spacing={2} alignItems="flex-end">
-        <Grid
-          size={{
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <TextField
-            name="title"
-            fullWidth
-            label="Title"
-            variant="standard"
-            value={lt.body}
-            onChange={(e) => setLt({ ...lt, body: e.target.value })}
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <TextField
-            name="reminder"
-            fullWidth
-            type="number"
-            variant="standard"
-            label="Remind after (days)"
-            value={lt.remind_after_days}
-            onChange={(e) =>
-              setLt({ ...lt, remind_after_days: e.target.value })
-            }
-          />
-        </Grid>
-        <Grid
-          size={{
-            md: 5,
-            xs: 12,
-          }}
-        >
-          <Button onClick={handleRemove}>Remove</Button>
-          <Button type="submit">Submit</Button>
-          <Button onClick={handleCancel}>Cancel</Button>
-        </Grid>
-      </Grid>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          gap: 2,
+        }}
+      >
+        <TextField
+          name="title"
+          label="what"
+          autoFocus
+          value={lt.body}
+          onChange={(e) => setLt({ ...lt, body: e.target.value })}
+          sx={{ flex: '1 1 240px' }}
+        />
+        <TextField
+          name="reminder"
+          type="number"
+          label="remind after, days"
+          value={lt.remind_after_days}
+          onChange={(e) => setLt({ ...lt, remind_after_days: e.target.value })}
+          sx={{ flex: '0 1 160px' }}
+        />
+        <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
+          {handleRemove ? (
+            <Button color="error" onClick={handleRemove}>
+              delete
+            </Button>
+          ) : null}
+          <Button onClick={handleCancel} sx={{ color: 'text.secondary' }}>
+            cancel
+          </Button>
+          <Button variant="contained" type="submit" disabled={!lt.body}>
+            save
+          </Button>
+        </Box>
+      </Box>
     </form>
   );
 };

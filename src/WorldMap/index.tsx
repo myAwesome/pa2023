@@ -22,6 +22,8 @@ import { getPeriods } from '../shared/api/routes';
 import { PeriodType, PhotoType } from '../shared/types';
 import citiesList from './citiesList.json';
 import countriesList from './countriesList.json';
+import { tokens } from '../shared/config/theme';
+import PageHeader from '../shared/components/PageHeader';
 
 const getDays = (periods: PeriodType[]) => {
   return periods.reduce(
@@ -30,25 +32,36 @@ const getDays = (periods: PeriodType[]) => {
   );
 };
 
+const LAND = '#23272C';
+
 const getColor = (periods: PeriodType[]) => {
   if (!periods.length) {
-    return '#EBECED';
+    return LAND;
   }
   const days = getDays(periods);
   if (days) {
     if (days <= 3) {
-      return '#91a280';
+      return '#4A3D22';
     } else if (days > 3 && days <= 12) {
-      return '#829a6b';
+      return '#6B5427';
     } else if (days > 12 && days <= 27) {
-      return '#67814e';
+      return '#8C6A2C';
     } else if (days > 27 && days <= 60) {
-      return '#4d6733';
+      return '#BE8F3C';
     } else if (days > 60) {
-      return '#354b1e';
+      return '#F2B84B';
     }
   }
-  return '#EBECED';
+  return LAND;
+};
+
+const zoomButtonSx = {
+  minWidth: 44,
+  height: 36,
+  px: 0,
+  backgroundColor: tokens.bar,
+  color: tokens.text,
+  '&:hover': { backgroundColor: tokens.bgRaised, borderColor: tokens.accent },
 };
 
 const initialTransformMatrix = [1, 0, 0, 1, 0, 0];
@@ -196,10 +209,49 @@ function WorldMap() {
     pan(position.x, position.y);
   }, [position]);
 
+  const visitedCount = countriesList.filter((c) =>
+    (periodsData.data || []).some((p: PeriodType) =>
+      new RegExp(`(?:^|\\W)${c.country_name}(?:$|\\W)`, 'i').test(p.name),
+    ),
+  ).length;
+
   return (
     <div>
-      <div style={{ position: 'relative' }}>
-        <style>{`.visited-country:hover {stroke: #f00;stroke-width: 2;} #map path {stroke: #999;}`}</style>
+      <PageHeader
+        title="world map"
+        meta={
+          <>
+            {visitedCount} countries · {visitedCities.length} places{' '}
+            <Box component="span" sx={{ ml: 1, whiteSpace: 'nowrap' }}>
+              {['#4A3D22', '#6B5427', '#8C6A2C', '#BE8F3C', '#F2B84B'].map(
+                (color) => (
+                  <Box
+                    key={color}
+                    component="span"
+                    sx={{
+                      display: 'inline-block',
+                      width: 10,
+                      height: 10,
+                      mr: '2px',
+                      backgroundColor: color,
+                      verticalAlign: 'middle',
+                    }}
+                  />
+                ),
+              )}{' '}
+              days there
+            </Box>
+          </>
+        }
+      />
+      <div
+        style={{
+          position: 'relative',
+          border: `1px solid ${tokens.border}`,
+          overflow: 'hidden',
+        }}
+      >
+        <style>{`.visited-country {cursor: pointer;} .visited-country:hover {stroke: ${tokens.text};stroke-width: 1.5;} #map path {stroke: ${tokens.bg}; stroke-width: 0.6;}`}</style>
         <svg
           id="map"
           version="1.1"
@@ -263,8 +315,9 @@ function WorldMap() {
                 cx={c.cx}
                 cy={c.cy}
                 r={currZoom > 1.5 ? 1 : 3}
-                stroke="orange"
-                fill="yellow"
+                stroke={tokens.bg}
+                strokeWidth={0.5}
+                fill={tokens.cyan}
               >
                 <title>{c.id}</title>
               </circle>
@@ -272,52 +325,40 @@ function WorldMap() {
           </g>
         </svg>
         <Stack
-          direction="column"
+          direction={{ xs: 'row', sm: 'column' }}
           gap={1}
           style={{ position: 'absolute', bottom: 10, right: 10 }}
         >
           <Button
-            variant="contained"
+            variant="outlined"
+            aria-label="zoom in"
             onClick={() => zoom(1.25)}
-            sx={{
-              padding: 0.5,
-              minWidth: '32px',
-              fontSize: 21,
-              lineHeight: '21px',
-            }}
+            sx={zoomButtonSx}
           >
-            +
+            [+]
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
+            aria-label="zoom out"
             onClick={() => zoom(0.75)}
-            sx={{
-              padding: 0.5,
-              minWidth: '32px',
-              fontSize: 21,
-              lineHeight: '21px',
-            }}
+            sx={zoomButtonSx}
           >
-            -
+            [-]
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
+            aria-label="reset zoom"
             onClick={reset}
-            sx={{
-              padding: 0.5,
-              minWidth: '32px',
-              fontSize: 21,
-              lineHeight: '21px',
-            }}
+            sx={zoomButtonSx}
           >
-            ↺
+            [↺]
           </Button>
         </Stack>
       </div>
       <Dialog open={!!showCountry} onClose={() => setShowCountry(null)}>
         <Box
           sx={{
-            padding: (theme) => theme.spacing(1),
+            p: 2,
           }}
         >
           {showCountry?.map((p) => (
@@ -332,7 +373,11 @@ function WorldMap() {
           ))}
           {!isFetched && <LinearProgress />}
           {isFetched && !photos.length ? (
-            <Typography>No photos found...</Typography>
+            <Typography
+              sx={{ color: 'text.secondary', textAlign: 'center', py: 2 }}
+            >
+              no photos found
+            </Typography>
           ) : (
             <Grid container spacing={1} justifyContent="center">
               {photos.map((p) => (
@@ -363,7 +408,7 @@ function WorldMap() {
                 display: 'block',
               }}
             >
-              Get more
+              more photos
             </Button>
           ) : null}
         </Box>

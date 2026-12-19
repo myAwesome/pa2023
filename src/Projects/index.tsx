@@ -1,21 +1,14 @@
 import React from 'react';
-import {
-  Box,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemText,
-  ListItemIcon,
-  LinearProgress,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
+import { Box, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import { getProjects, postProject, putProject } from '../shared/api/routes';
 import { useCreateMutation } from '../shared/hooks/useCreateMutation';
 import { useUpdateMutation } from '../shared/hooks/useUpdateMutation';
 import { ProjectType } from '../shared/types';
+import { textActionSx, tokens } from '../shared/config/theme';
+import PageHeader from '../shared/components/PageHeader';
+import Panel from '../shared/components/Panel';
+import ListRow, { RowList } from '../shared/components/ListRow';
 import AddProject from './AddProject';
 
 type ProjectPatchPayload = {
@@ -28,7 +21,6 @@ const Projects = () => {
   );
   const [isAdd, setIsAdd] = React.useState(false);
   const [isEdit, setIsEdit] = React.useState(false);
-  const navigate = useNavigate();
   const projectsData = useQuery({
     queryKey: ['projects'],
     queryFn: getProjects,
@@ -88,42 +80,55 @@ const Projects = () => {
     setProjectToEdit(null);
   };
 
+  const projects: ProjectType[] = Array.isArray(projectsData.data)
+    ? projectsData.data
+    : [];
   return (
-    <div>
-      <h1>Projects</h1>
-      {projectsData.isLoading ? (
-        <LinearProgress />
-      ) : (
-        <List>
-          {projectsData.data?.map((list: ProjectType) => (
-            <ListItemButton
-              key={list.id}
-              onClick={() => navigate(`/projects/${list.id}`)}
-            >
-              <ListItemText primary={list.title} />
-              <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-                <ListItemText secondary={list.description} />
-              </Box>
-              <ListItemIcon>
-                <IconButton onClick={(e) => handleEditClick(e, list)}>
-                  <EditIcon />
-                </IconButton>
-              </ListItemIcon>
-            </ListItemButton>
-          ))}
-        </List>
-      )}
-      <IconButton onClick={handleAdd}>
-        <AddIcon />
-      </IconButton>
+    <Box sx={{ maxWidth: 760 }}>
+      <PageHeader
+        title="projects"
+        meta={`${projects.length} projects`}
+        actions={
+          <Button variant="contained" onClick={handleAdd}>
+            + add
+          </Button>
+        }
+      />
       {isAdd || isEdit ? (
-        <AddProject
-          handleSubmit={handleSubmit}
-          initialValues={projectToEdit}
-          handleCancel={handleCancel}
-        />
+        <Panel title={isAdd ? 'new project' : 'edit project'} sx={{ mb: 3 }}>
+          <AddProject
+            key={isAdd ? 'new' : projectToEdit?.id}
+            handleSubmit={handleSubmit}
+            initialValues={projectToEdit}
+            handleCancel={handleCancel}
+          />
+        </Panel>
       ) : null}
-    </div>
+      {projectsData.isLoading ? (
+        <Box sx={{ color: tokens.textDim }}>loading…</Box>
+      ) : (
+        <RowList>
+          {projects.map((project) => (
+            <ListRow
+              key={project.id}
+              to={`/projects/${project.id}`}
+              primary={project.title}
+              secondary={project.description}
+              meta={project.archived ? 'archived' : undefined}
+              dim={!!project.archived}
+              actions={
+                <Button
+                  sx={textActionSx}
+                  onClick={(e) => handleEditClick(e, project)}
+                >
+                  edit
+                </Button>
+              }
+            />
+          ))}
+        </RowList>
+      )}
+    </Box>
   );
 };
 

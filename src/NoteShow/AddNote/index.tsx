@@ -36,12 +36,13 @@ const AddNote = ({
 
   return (
     <Dialog open={isOpen} maxWidth="sm" fullWidth fullScreen={fullScreen}>
-      <DialogTitle>{initialValue ? 'Edit' : 'Add'} note</DialogTitle>
+      <DialogTitle>{initialValue ? 'edit note' : 'new note'}</DialogTitle>
       <DialogContent>
         <TextField
           multiline
-          rows={5}
+          minRows={8}
           fullWidth
+          autoFocus
           variant="outlined"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -53,10 +54,9 @@ const AddNote = ({
             handleCancel();
             setText('');
           }}
-          variant="outlined"
-          color="primary"
+          sx={{ color: 'text.secondary' }}
         >
-          Forget it
+          cancel
         </Button>
         <Button
           onClick={() => {
@@ -65,9 +65,8 @@ const AddNote = ({
           }}
           variant="contained"
           disabled={!text}
-          color="primary"
         >
-          {initialValue ? 'Edit' : 'Add'} note
+          save
         </Button>
       </DialogActions>
     </Dialog>

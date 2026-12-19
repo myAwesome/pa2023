@@ -1,9 +1,10 @@
 import React from 'react';
 import {
+  Box,
+  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
-  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -11,8 +12,7 @@ import {
   TableRow,
   TextField,
 } from '@mui/material';
-import SubmitIcon from '@mui/icons-material/Check';
-import CancelIcon from '@mui/icons-material/Close';
+import { textActionSx, tokens } from '../../../config/theme';
 import dayjs from 'dayjs';
 import {
   ColumnType,
@@ -166,12 +166,17 @@ const PeriodEditRow = ({ item, onSubmit, onCancel, columns }: Props) => {
         }
       })}
       <TableCell key="column-actions">
-        <IconButton onClick={() => onSubmit(values)}>
-          <SubmitIcon />
-        </IconButton>
-        <IconButton onClick={onCancel}>
-          <CancelIcon />
-        </IconButton>
+        <Box sx={{ display: 'flex', gap: 0.5 }}>
+          <Button
+            sx={{ ...textActionSx, color: tokens.accent }}
+            onClick={() => onSubmit(values)}
+          >
+            save
+          </Button>
+          <Button sx={textActionSx} onClick={onCancel}>
+            cancel
+          </Button>
+        </Box>
       </TableCell>
     </TableRow>
   );

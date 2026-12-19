@@ -1,9 +1,6 @@
 import React from 'react';
 import {
-  IconButton,
-  List,
-  ListItemText,
-  ListItemIcon,
+  Box,
   Dialog,
   useMediaQuery,
   useTheme,
@@ -11,13 +8,8 @@ import {
   DialogContentText,
   DialogActions,
   Button,
-  ListItemButton,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
-import CloseIcon from '@mui/icons-material/Close';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import {
   deleteNoteCategory,
   getNoteCategories,
@@ -28,6 +20,10 @@ import { useCreateMutation } from '../shared/hooks/useCreateMutation';
 import { useUpdateMutation } from '../shared/hooks/useUpdateMutation';
 import { useDeleteMutation } from '../shared/hooks/useDeleteMutation';
 import { NoteCategoryType } from '../shared/types';
+import { textActionSx, tokens } from '../shared/config/theme';
+import PageHeader from '../shared/components/PageHeader';
+import Panel from '../shared/components/Panel';
+import ListRow, { RowList } from '../shared/components/ListRow';
 import AddNoteCategory from './AddNoteCategory';
 
 type NoteCategoryPatchPayload = {
@@ -41,7 +37,6 @@ const NoteCategories = () => {
   const [noteCategoryToDelete, setNoteCategoryToDelete] =
     React.useState<NoteCategoryType | null>(null);
   const theme = useTheme();
-  const navigate = useNavigate();
   const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
   const noteCategoriesData = useQuery({
     queryKey: ['note_categories'],
@@ -108,48 +103,64 @@ const NoteCategories = () => {
     setNoteCategoryToDelete(note);
   };
 
+  const categories: NoteCategoryType[] = Array.isArray(noteCategoriesData.data)
+    ? noteCategoriesData.data
+    : [];
   return (
-    <div>
-      <h1>Notes</h1>
-      {noteCategoriesData.isLoading ? (
-        <div>Loading...</div>
-      ) : (
-        <List>
-          {noteCategoriesData.data.map((list: NoteCategoryType) => (
-            <ListItemButton
-              key={list.id}
-              onClick={() => navigate(`/notes/${list.id}`)}
-            >
-              <ListItemText primary={list.name} />
-              <ListItemIcon>
-                <IconButton onClick={(e) => handleEditClick(e, list)}>
-                  <EditIcon />
-                </IconButton>
-              </ListItemIcon>
-              <ListItemIcon>
-                <IconButton onClick={(e) => handleDeleteClick(e, list)}>
-                  <CloseIcon />
-                </IconButton>
-              </ListItemIcon>
-            </ListItemButton>
-          ))}
-        </List>
-      )}
-      <IconButton
-        onClick={() => {
-          setIsAdd(true);
-          setNoteCategoryToEdit(null);
-        }}
-      >
-        <AddIcon />
-      </IconButton>
+    <Box sx={{ maxWidth: 760 }}>
+      <PageHeader
+        title="notes"
+        meta={`${categories.length} categories`}
+        actions={
+          <Button
+            variant="contained"
+            onClick={() => {
+              setIsAdd(true);
+              setNoteCategoryToEdit(null);
+            }}
+          >
+            + add
+          </Button>
+        }
+      />
       {isAdd || noteCategoryToEdit ? (
-        <AddNoteCategory
-          handleSubmit={handleSubmit}
-          initialValues={noteCategoryToEdit}
-          handleCancel={handleCancel}
-        />
+        <Panel title={isAdd ? 'new category' : 'rename'} sx={{ mb: 3 }}>
+          <AddNoteCategory
+            handleSubmit={handleSubmit}
+            initialValues={noteCategoryToEdit}
+            handleCancel={handleCancel}
+          />
+        </Panel>
       ) : null}
+      {noteCategoriesData.isLoading ? (
+        <Box sx={{ color: tokens.textDim }}>loading…</Box>
+      ) : (
+        <RowList>
+          {categories.map((category) => (
+            <ListRow
+              key={category.id}
+              to={`/notes/${category.id}`}
+              primary={category.name}
+              actions={
+                <>
+                  <Button
+                    sx={textActionSx}
+                    onClick={(e) => handleEditClick(e, category)}
+                  >
+                    rename
+                  </Button>
+                  <Button
+                    sx={textActionSx}
+                    onClick={(e) => handleDeleteClick(e, category)}
+                  >
+                    delete
+                  </Button>
+                </>
+              }
+            />
+          ))}
+        </RowList>
+      )}
       <Dialog
         open={!!noteCategoryToDelete}
         fullScreen={fullScreen}
@@ -157,25 +168,26 @@ const NoteCategories = () => {
       >
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to delete {noteCategoryToDelete?.name} with
-            all notes in it?
+            Delete “{noteCategoryToDelete?.name}” and all notes in it? This
+            can&apos;t be undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancel} variant="outlined">
-            Nooo
+          <Button onClick={handleCancel} sx={{ color: 'text.secondary' }}>
+            keep
           </Button>
           <Button
             onClick={() => {
               deleteMutation.mutate(noteCategoryToDelete?.id);
             }}
             variant="contained"
+            color="error"
           >
-            Yes, delete
+            delete
           </Button>
         </DialogActions>
       </Dialog>
-    </div>
+    </Box>
   );
 };
 

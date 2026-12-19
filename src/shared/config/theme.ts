@@ -41,6 +41,15 @@ export const panelTitleSx = {
   '&::after': { content: '" ├"' },
 } as const;
 
+// Small dim text button: "edit", "delete", "+ upload".
+export const textActionSx = {
+  minWidth: 0,
+  px: 0.5,
+  fontSize: 12,
+  color: tokens.textDim,
+  '&:hover': { color: tokens.text, backgroundColor: 'transparent' },
+} as const;
+
 export const themeConfig = (): ThemeOptions => ({
   shape: {
     borderRadius: 0,
@@ -218,6 +227,153 @@ export const themeConfig = (): ThemeOptions => ({
         paper: {
           border: `1px solid ${tokens.borderStrong}`,
         },
+      },
+    },
+    MuiInput: {
+      styleOverrides: {
+        underline: {
+          '&::before': { borderBottomColor: tokens.border },
+          '&:hover:not(.Mui-disabled, .Mui-error)::before': {
+            borderBottomColor: tokens.textDim,
+          },
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          color: tokens.textDim,
+          fontSize: 13,
+        },
+      },
+    },
+    MuiFormLabel: {
+      styleOverrides: {
+        root: {
+          color: tokens.textDim,
+          fontSize: 13,
+        },
+      },
+    },
+    MuiFormControlLabel: {
+      styleOverrides: {
+        label: {
+          fontSize: 14,
+        },
+      },
+    },
+    MuiCheckbox: {
+      styleOverrides: {
+        root: {
+          color: tokens.textDim,
+        },
+      },
+    },
+    MuiRadio: {
+      styleOverrides: {
+        root: {
+          color: tokens.textDim,
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          color: tokens.textSoft,
+          '&:hover': { color: tokens.text },
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: tokens.bar,
+          border: `1px solid ${tokens.borderStrong}`,
+        },
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: tokens.bar,
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          fontSize: 14,
+          '&.Mui-selected': {
+            backgroundColor: tokens.accent,
+            color: tokens.accentInk,
+            '&:hover, &.Mui-focusVisible': { backgroundColor: tokens.accent },
+          },
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderBottomColor: tokens.divider,
+          fontSize: 13,
+          padding: '8px 10px',
+        },
+        head: {
+          color: tokens.textDim,
+          fontWeight: 400,
+          whiteSpace: 'nowrap',
+        },
+      },
+    },
+    MuiTableContainer: {
+      styleOverrides: {
+        root: {
+          backgroundColor: 'transparent',
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          backgroundColor: 'transparent',
+          border: `1px solid ${tokens.border}`,
+        },
+      },
+    },
+    MuiAccordion: {
+      styleOverrides: {
+        root: {
+          backgroundColor: 'transparent',
+          '&::before': { display: 'none' },
+        },
+      },
+    },
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: {
+          fontSize: 15,
+          fontWeight: 600,
+        },
+      },
+    },
+    MuiRating: {
+      styleOverrides: {
+        iconFilled: { color: tokens.accent },
+        iconHover: { color: tokens.accent },
+        iconEmpty: { color: tokens.border },
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          border: `1px solid ${tokens.borderStrong}`,
+        },
+      },
+    },
+    MuiLinearProgress: {
+      styleOverrides: {
+        root: { backgroundColor: tokens.divider },
       },
     },
     MuiTooltip: {

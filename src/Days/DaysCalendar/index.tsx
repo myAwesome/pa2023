@@ -1,4 +1,4 @@
-import { FormControl, MenuItem, Select, Stack } from '@mui/material';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
@@ -18,6 +18,7 @@ import {
 } from '../../shared/types';
 import PostLabel from '../PostLabel';
 import Month from './Month';
+import { tokens } from '../../shared/config/theme';
 
 const colors = [
   'rgba(255, 99, 71, 0.5)',
@@ -98,25 +99,24 @@ const DaysCalendar = () => {
   }, [periodsData?.data, selectedYear]);
 
   return (
-    <Stack direction="column" gap={4}>
-      <Grid container justifyContent="center" gap={2} alignItems="center">
+    <Stack direction="column" gap={3}>
+      <Grid container gap={2} alignItems="flex-end">
         <Grid>
-          <FormControl fullWidth sx={{ maxWidth: 250 }}>
-            <Select
-              labelId="year-label"
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              variant="standard"
-            >
-              {Object.keys(yearsData.data || {}).map((y) => (
-                <MenuItem key={y} value={y}>
-                  {y}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <TextField
+            select
+            label="year"
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(Number(e.target.value))}
+            sx={{ minWidth: 100 }}
+          >
+            {Object.keys(yearsData.data || {}).map((y) => (
+              <MenuItem key={y} value={y}>
+                {y}
+              </MenuItem>
+            ))}
+          </TextField>
         </Grid>
-        <Grid>
+        <Grid sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, pb: 0.5 }}>
           {(labelsData.data || []).map((l: LabelType) => (
             <PostLabel
               key={l.id}
@@ -129,10 +129,11 @@ const DaysCalendar = () => {
           ))}
         </Grid>
       </Grid>
-      <Stack gap={2} direction="row" flexWrap="wrap">
+      <Stack gap={1} direction="row" flexWrap="wrap">
         <Chip
           key="all"
-          label={selectedPeriods.length ? 'X Close all' : 'Enable all'}
+          label={selectedPeriods.length ? '[x] clear' : 'show all'}
+          variant="outlined"
           onClick={() =>
             setSelectedPeriods((prev) =>
               prev.length ? [] : relevantPeriods.map((p: PeriodType) => p.id),
@@ -143,7 +144,11 @@ const DaysCalendar = () => {
           <Chip
             key={p.id}
             label={p.name}
+            variant="outlined"
             sx={{
+              color: selectedPeriods.includes(p.id)
+                ? tokens.text
+                : tokens.textDim,
               backgroundColor: selectedPeriods.includes(p.id) ? p.color : '',
               '&:hover': {
                 backgroundColor: selectedPeriods.includes(p.id)
@@ -163,7 +168,7 @@ const DaysCalendar = () => {
           />
         ))}
       </Stack>
-      <Grid container rowGap={1} columnGap={2} justifyContent="center">
+      <Grid container rowGap={3} columnGap={3}>
         {[
           'January',
           'February',

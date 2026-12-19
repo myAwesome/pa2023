@@ -1,15 +1,6 @@
 import React from 'react';
-import {
-  Divider,
-  IconButton,
-  List,
-  Popover,
-  TextField,
-  Button,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
+import { Box, Popover, TextField, Button } from '@mui/material';
 import dayjs from 'dayjs';
-import AddIcon from '@mui/icons-material/Add';
 import { useQuery } from '@tanstack/react-query';
 import { deleteLT, getLts, postLT, editLT } from '../shared/api/routes';
 import { useUpdateMutation } from '../shared/hooks/useUpdateMutation';
@@ -17,6 +8,9 @@ import { useCreateMutation } from '../shared/hooks/useCreateMutation';
 import { useDeleteMutation } from '../shared/hooks/useDeleteMutation';
 import { LastTimeItemType } from '../shared/types';
 import { dateToMySQLFormat } from '../shared/utils/mappers';
+import { tokens } from '../shared/config/theme';
+import PageHeader from '../shared/components/PageHeader';
+import Panel from '../shared/components/Panel';
 import LastTimeEntry from './LastTimeEntry';
 import AddLastTime from './AddLastTime';
 
@@ -27,7 +21,7 @@ type LastTimePatchPayload = {
 const LastTime = () => {
   const [isAdd, setIsAdd] = React.useState(false);
   const [isEdit, setIsEdit] = React.useState(false);
-  const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
+  const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [itemToUpdate, setItemToUpdate] =
     React.useState<LastTimeItemType | null>(null);
   const [itemToEdit, setItemToEdit] = React.useState<LastTimeItemType | null>(
@@ -76,10 +70,11 @@ const LastTime = () => {
   );
 
   const handleListItemClick = (
-    e: React.MouseEvent<HTMLDivElement>,
+    e: React.MouseEvent<HTMLElement>,
     item: LastTimeItemType,
   ) => {
     e.stopPropagation();
+    setUpdateDate(dayjs().format('YYYY-MM-DDTHH:mm'));
     setAnchorEl(e.currentTarget);
     setItemToUpdate(item);
   };
@@ -132,100 +127,100 @@ const LastTime = () => {
   };
 
   const open = Boolean(anchorEl);
-  const id = open ? 'simple-popover' : undefined;
+  const id = open ? 'mark-done-popover' : undefined;
+  const items: LastTimeItemType[] = Array.isArray(lastTimeData.data)
+    ? [...lastTimeData.data].sort(
+        (a, b) => Number(b.expired) - Number(a.expired),
+      )
+    : [];
+  const overdueCount = items.filter((item) => item.expired).length;
+  const isFormOpen = isAdd || (isEdit && itemToEdit);
 
   return (
-    <div>
-      <h1>LastTime</h1>
-      <Grid container>
-        <Grid
-          size={{
-            xs: 12,
-            sm: 1,
-          }}
-        >
-          <IconButton onClick={handleAdd}>
-            <AddIcon />
-          </IconButton>
-        </Grid>
-        {isAdd || (isEdit && itemToEdit) ? (
-          <Grid
-            size={{
-              xs: 12,
-              sm: 11,
-            }}
-          >
-            <AddLastTime
-              handleSubmit={handleSubmit}
-              initialValues={itemToEdit}
-              handleCancel={handleCancel}
-              handleRemove={handleRemove}
-            />
-          </Grid>
-        ) : null}
-      </Grid>
+    <Box sx={{ maxWidth: 760 }}>
+      <PageHeader
+        title="last time"
+        meta={
+          <>
+            {items.length} things
+            {overdueCount ? (
+              <Box component="span" sx={{ color: tokens.accent }}>
+                {' '}
+                · ! {overdueCount} overdue
+              </Box>
+            ) : null}
+          </>
+        }
+        actions={
+          <Button variant="contained" onClick={handleAdd}>
+            + add
+          </Button>
+        }
+      />
+      {isFormOpen ? (
+        <Panel title={isAdd ? 'new' : 'edit'} sx={{ mb: 3, pt: 3, pb: 2.5 }}>
+          <AddLastTime
+            key={isAdd ? 'new' : itemToEdit?.id}
+            handleSubmit={handleSubmit}
+            initialValues={isAdd ? null : itemToEdit}
+            handleCancel={handleCancel}
+            handleRemove={isAdd ? undefined : handleRemove}
+          />
+        </Panel>
+      ) : null}
       {lastTimeData.isLoading ? (
-        'Loading...'
+        <Box sx={{ color: tokens.textDim }}>loading…</Box>
       ) : (
-        <List>
-          {lastTimeData.data.map((item: LastTimeItemType) => (
-            <React.Fragment key={item.id}>
-              <LastTimeEntry
-                item={item}
-                handleItemClicked={handleItemClicked}
-                handleListItemClick={handleListItemClick}
-              />
-              <Divider />
-            </React.Fragment>
+        <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+          {items.map((item) => (
+            <LastTimeEntry
+              key={item.id}
+              item={item}
+              handleItemClicked={handleItemClicked}
+              handleListItemClick={handleListItemClick}
+            />
           ))}
-        </List>
+        </Box>
       )}
       <Popover
         id={id}
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-        transformOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       >
-        <Grid container spacing={1}>
-          <Grid>
-            <TextField
-              fullWidth
-              name="update Date"
-              variant="standard"
-              value={updateDate}
-              onChange={(e) => setUpdateDate(e.target.value)}
-              type="datetime-local"
-              InputProps={{
-                sx: { colorScheme: (theme) => theme.palette.mode },
-              }}
-            />
-          </Grid>
-          <Grid>
-            <Button
-              onClick={() => {
-                if (!itemToUpdate?.id) {
-                  return;
-                }
-                updateMutation.mutate({
-                  id: itemToUpdate.id,
-                  date: dateToMySQLFormat(updateDate),
-                });
-              }}
-            >
-              OK
-            </Button>
-          </Grid>
-        </Grid>
+        <Box
+          component="form"
+          onSubmit={(e: React.FormEvent) => {
+            e.preventDefault();
+            if (!itemToUpdate?.id) {
+              return;
+            }
+            updateMutation.mutate({
+              id: itemToUpdate.id,
+              date: dateToMySQLFormat(updateDate),
+            });
+          }}
+          sx={{ p: 2, display: 'flex', alignItems: 'flex-end', gap: 2 }}
+        >
+          <TextField
+            name="update Date"
+            label="done at"
+            value={updateDate}
+            onChange={(e) => setUpdateDate(e.target.value)}
+            type="datetime-local"
+            slotProps={{
+              inputLabel: { shrink: true },
+              input: { sx: { colorScheme: 'dark' } },
+            }}
+          />
+          <Button variant="contained" type="submit">
+            done
+          </Button>
+        </Box>
       </Popover>
-    </div>
+    </Box>
   );
 };
 export default LastTime;
