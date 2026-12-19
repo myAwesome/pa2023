@@ -2,17 +2,14 @@ import React, { FormEvent, Fragment } from 'react';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import Chip from '@mui/material/Chip';
-import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
-import { Box, Paper, TextField, Typography } from '@mui/material';
+import { Box, ButtonBase } from '@mui/material';
 import {
   QueryKey,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import PostLabel from '../PostLabel';
 import {
   addLabelToPost,
   deleteLabelFromPost,
@@ -30,6 +27,7 @@ import {
   PostType,
 } from '../../shared/types';
 import { dateToMySQLFormat } from '../../shared/utils/mappers';
+import { tokens } from '../../shared/config/theme';
 import PostEdit from './PostEdit';
 import PostComment from './PostComment';
 import PostCommentEdit from './PostCommentEdit';
@@ -45,6 +43,7 @@ type Props = {
   labels: LabelType[];
   searchTerm?: string;
   invalidateQueries: QueryKey;
+  isFirst?: boolean;
 };
 
 const toDateOnly = (value: string | Date) => dayjs(value).format('YYYY-MM-DD');
@@ -95,11 +94,18 @@ const toOneDecimal = (value: unknown) => {
   return Number.isFinite(numeric) ? numeric.toFixed(1) : '?';
 };
 
-const PostShow = ({ post, labels, searchTerm, invalidateQueries }: Props) => {
+const PostShow = ({
+  post,
+  labels,
+  searchTerm,
+  invalidateQueries,
+  isFirst = false,
+}: Props) => {
   const queryClient = useQueryClient();
   const [deleteMode, setDeletedMode] = React.useState(false);
   const [isCommentOpen, setCommentOpen] = React.useState(false);
   const [isEdit, setIsEdit] = React.useState(false);
+  const [isLabelsOpen, setLabelsOpen] = React.useState(false);
   const [selectedContext, setSelectedContext] =
     React.useState<ContextSegmentType | null>(null);
   const [weather, setWeather] = React.useState(post.weather || '');
@@ -216,9 +222,8 @@ const PostShow = ({ post, labels, searchTerm, invalidateQueries }: Props) => {
             sx={
               part.toLowerCase() === highlight.toLowerCase()
                 ? {
-                    backgroundColor: (theme) =>
-                      theme.palette.secondary[theme.palette.mode],
-                    borderRadius: '6px',
+                    backgroundColor: tokens.accent,
+                    color: tokens.accentInk,
                     padding: '1px 3px',
                   }
                 : {}
@@ -240,271 +245,317 @@ const PostShow = ({ post, labels, searchTerm, invalidateQueries }: Props) => {
         ? ((contextByDate.data as any).data as ContextSegmentType[])
         : [];
 
+  const activeLabels = labels.filter((l) => post.labels.includes(l.id));
+  const isBusy = post.id === 0 || editPostMutation.isPending;
+  const dateObj = dayjs(postDate);
+  const isOtherYear = dateObj.year() !== dayjs().year();
+  const actionSx = {
+    minWidth: 0,
+    px: 0.5,
+    fontSize: 12,
+    color: tokens.textDim,
+    '&:hover': { color: tokens.text, backgroundColor: 'transparent' },
+  };
+
   return (
     <Box
+      component="article"
       sx={{
-        position: 'relative',
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: '44px 12px minmax(0, 1fr)',
+          md: '104px 20px minmax(0, 1fr)',
+        },
+        columnGap: { xs: 1.25, md: 2 },
       }}
     >
-      <Paper>
-        <Grid
-          container
-          justifyContent="center"
-          alignItems="center"
-          gap={2}
-          sx={{
-            position: 'relative',
-            top: -14,
-          }}
-        >
-          <Grid
+      <Box
+        title={dateObj.fromNow(true)}
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          flexWrap: 'wrap',
+          alignContent: 'flex-start',
+          columnGap: 1,
+          fontSize: { xs: 12, md: 13 },
+          lineHeight: 1.4,
+          pt: '2px',
+        }}
+      >
+        {isEdit ? (
+          <Box
+            component="input"
+            type="date"
+            aria-label="Entry date"
+            value={updateDate}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setUpdateDate(e.target.value)
+            }
             sx={{
-              padding: (theme) => theme.spacing(0, 1),
+              width: '100%',
+              border: 0,
+              p: 0,
+              background: 'transparent',
+              color: tokens.cyan,
+              font: 'inherit',
+              colorScheme: 'dark',
             }}
-            title={dayjs(post.date).fromNow(true)}
-          >
-            {isEdit ? (
-              <TextField
-                name="update Date"
-                value={updateDate}
-                onChange={(e) => setUpdateDate(e.target.value)}
-                type="date-local"
-                sx={{
-                  width: 140,
-                }}
-                size="small"
-                variant="standard"
-              />
-            ) : (
-              dayjs(postDate).format('dddd YYYY-MM-DD')
+          />
+        ) : (
+          <>
+            <Box component="span" sx={{ color: tokens.text }}>
+              {dateObj.format('MM-DD')}
+            </Box>
+            <Box component="span" sx={{ color: tokens.textDim }}>
+              {dateObj.format('ddd').toLowerCase()}
+            </Box>
+            {isOtherYear && (
+              <Box
+                component="span"
+                sx={{ color: tokens.cyan, flexBasis: { md: '100%' } }}
+              >
+                {dateObj.format('YYYY')}
+              </Box>
             )}
-          </Grid>
-          <Grid>
-            {labels.map((l) => (
-              <PostLabel
-                key={l.id}
-                label={l}
-                onClick={(e, isActive) =>
-                  toggleLabelMutation.mutate({ isActive, labelId: l.id })
-                }
-                isActive={!!post.labels.find((pl) => pl === l.id)}
-              />
-            ))}
-          </Grid>
-          <Grid gap={2}>
-            <Button
-              onClick={() => setIsEdit(true)}
-              color="inherit"
-              sx={{
-                textTransform: 'lowercase',
-                padding: (theme) => theme.spacing(0, 1),
-                minWidth: 32,
-              }}
-              disabled={post.id === 0 || editPostMutation.isPending}
-            >
-              edit
-            </Button>
-            <Button
-              onClick={() => setCommentOpen(true)}
-              color="inherit"
-              sx={{
-                textTransform: 'lowercase',
-                padding: (theme) => theme.spacing(0, 1),
-                minWidth: 32,
-              }}
-              disabled={post.id === 0 || editPostMutation.isPending}
-            >
-              cmnt
-            </Button>
-            <Button
-              onClick={toggleDeleteMode}
-              color="inherit"
-              sx={{
-                textTransform: 'lowercase',
-                padding: (theme) => theme.spacing(0, 1),
-                minWidth: 32,
-              }}
-              disabled={post.id === 0 || editPostMutation.isPending}
-            >
-              x
-            </Button>
-          </Grid>
-        </Grid>
+          </>
+        )}
+      </Box>
 
+      <Box
+        aria-hidden
+        sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+      >
+        <Box
+          sx={{
+            width: 10,
+            height: 10,
+            mt: '5px',
+            boxSizing: 'border-box',
+            ...(isFirst
+              ? { backgroundColor: tokens.accent }
+              : { border: `2px solid #6B727B` }),
+          }}
+        />
+        <Box sx={{ flex: 1, width: '1px', backgroundColor: tokens.border }} />
+      </Box>
+
+      <Box
+        sx={{
+          minWidth: 0,
+          pb: { xs: 3.5, md: 4.5 },
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.25,
+          fontSize: { xs: 14, md: 15 },
+          lineHeight: 1.6,
+          '& p': { m: 0 },
+          '& p + p': { mt: 1 },
+        }}
+      >
         {deleteMode ? (
           <Box
             sx={{
-              margin: 'auto',
-              minHeight: 70,
-              width: '100%',
-              textAlign: 'left',
-              lineHeight: '150%',
-              position: 'relative',
-              padding: (theme) => theme.spacing(1.2),
-              paddingTop: 0,
-              marginTop: (theme) => theme.spacing(1.5),
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 1.5,
+              p: 1.5,
+              border: `1px dashed ${tokens.red}`,
             }}
           >
-            <Box
-              sx={{
-                width: '95%',
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                display: 'flex',
-                justifyContent: 'space-around',
-              }}
-            >
-              <Button
-                variant="contained"
-                onClick={() => setDeletedMode(false)}
-                sx={{
-                  width: '40%',
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="contained"
-                onClick={deletePostMutation.mutate}
-                sx={{
-                  width: '40%',
-                }}
-              >
-                Delete
-              </Button>
+            <Box component="span" sx={{ flex: 1, color: tokens.red }}>
+              delete this entry?
             </Box>
+            <Button onClick={() => setDeletedMode(false)} color="inherit">
+              cancel
+            </Button>
+            <Button
+              variant="contained"
+              color="error"
+              onClick={() => deletePostMutation.mutate(undefined)}
+            >
+              delete
+            </Button>
           </Box>
+        ) : isEdit ? (
+          <PostEdit
+            body={post.body}
+            onCancel={() => setIsEdit(false)}
+            handleSubmit={handleSubmit}
+          />
+        ) : searchTerm ? (
+          <p>
+            {post.body.split('\n').map((item, key) => (
+              <Fragment key={key}>
+                {getHighlightedText(item, searchTerm)}
+                <br />
+              </Fragment>
+            ))}
+          </p>
         ) : (
+          <MarkdownRenderer body={post.body} />
+        )}
+
+        {(weather ||
+          activeLabels.length > 0 ||
+          post.periods?.length > 0 ||
+          contextSegments.length > 0) && (
           <Box
             sx={{
-              margin: 'auto',
-              minHeight: 70,
-              width: '100%',
-              textAlign: 'left',
-              lineHeight: '150%',
-              position: 'relative',
-              padding: (theme) => theme.spacing(1.2),
-              paddingTop: 0,
-              marginTop: (theme) => theme.spacing(1.5),
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: '2px 12px',
+              fontSize: 12,
+              lineHeight: '24px',
             }}
           >
-            {isEdit ? (
-              <PostEdit
-                body={post.body}
-                onCancel={() => setIsEdit(false)}
-                handleSubmit={handleSubmit}
-              />
-            ) : (
-              <>
-                {searchTerm ? (
-                  <p>
-                    {post.body.split('\n').map((item, key) => (
-                      <Fragment key={key}>
-                        {getHighlightedText(item, searchTerm)}
-                        <br />
-                      </Fragment>
-                    ))}
-                  </p>
-                ) : (
-                  <MarkdownRenderer body={post.body} />
-                )}
-              </>
-            )}
-            {post.periods && post.periods.length > 0 ? (
-              <Grid container flexWrap="wrap" gap={1}>
-                {post.periods.map((period) => (
-                  <Grid key={period.id}>
-                    <Chip
-                      label={period.name}
-                      sx={{
-                        color: (theme) => theme.palette.primary.light,
-                      }}
-                      variant="outlined"
-                    />
-                  </Grid>
-                ))}
-              </Grid>
+            {weather ? (
+              <Box component="span" sx={{ color: tokens.textDim }}>
+                {weather}
+              </Box>
             ) : null}
-            {contextSegments.length > 0 ? (
-              <Grid container flexWrap="wrap" gap={1} sx={{ marginTop: 1 }}>
-                {contextSegments.map((segment) => (
-                  <Grid key={segment.id}>
-                    <Chip
-                      label={segment.title}
-                      title={segment.details}
-                      clickable
-                      onClick={() => openContextDialog(segment)}
-                      sx={{
-                        borderColor: (theme) => theme.palette.primary.main,
-                        color: (theme) => theme.palette.text.primary,
-                        '&:hover': {
-                          borderColor: (theme) => theme.palette.primary.main,
-                        },
-                      }}
-                      variant="outlined"
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-            ) : null}
+            {activeLabels.map((l) => (
+              <Box
+                component="span"
+                key={l.id}
+                sx={{ color: l.color_active || l.color || tokens.text }}
+              >
+                #{l.name}
+              </Box>
+            ))}
+            {post.periods?.map((period) => (
+              <Box
+                component="span"
+                key={period.id}
+                sx={{ color: tokens.green }}
+              >
+                ~{period.name}
+              </Box>
+            ))}
+            {contextSegments.map((segment) => (
+              <ButtonBase
+                key={segment.id}
+                title={segment.details}
+                onClick={() => openContextDialog(segment)}
+                sx={{
+                  font: 'inherit',
+                  color: tokens.textDim,
+                  '&:hover': { color: tokens.text },
+                }}
+              >
+                ctx:{segment.title}
+              </ButtonBase>
+            ))}
+          </Box>
+        )}
+
+        <PostPhotos
+          date={postDate}
+          extraAction={
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1 }}>
+              <Button
+                onClick={() => setIsEdit(true)}
+                disabled={isBusy}
+                sx={actionSx}
+              >
+                edit
+              </Button>
+              <Button
+                onClick={() => setCommentOpen(true)}
+                disabled={isBusy}
+                sx={actionSx}
+              >
+                comment
+              </Button>
+              <Button
+                onClick={() => setLabelsOpen((open) => !open)}
+                disabled={isBusy}
+                aria-expanded={isLabelsOpen}
+                sx={actionSx}
+              >
+                #labels
+              </Button>
+              {!weather && (
+                <Button
+                  onClick={handleFetchWeather}
+                  disabled={isBusy || weatherMutation.isPending}
+                  sx={actionSx}
+                >
+                  {weatherMutation.isPending ? 'loading…' : '+ weather'}
+                </Button>
+              )}
+              <Button
+                onClick={toggleDeleteMode}
+                disabled={isBusy}
+                sx={actionSx}
+              >
+                delete
+              </Button>
+            </Box>
+          }
+        />
+
+        {isLabelsOpen && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+              p: 1,
+              border: `1px dashed ${tokens.borderStrong}`,
+            }}
+          >
+            {labels.map((l) => {
+              const isActive = post.labels.includes(l.id);
+              return (
+                <ButtonBase
+                  key={l.id}
+                  aria-pressed={isActive}
+                  onClick={() =>
+                    toggleLabelMutation.mutate({ isActive, labelId: l.id })
+                  }
+                  sx={{
+                    height: 30,
+                    px: 1,
+                    fontSize: 13,
+                    border: `1px solid ${isActive ? l.color_active || tokens.accent : tokens.border}`,
+                    color: isActive
+                      ? l.color_active || tokens.text
+                      : tokens.textDim,
+                  }}
+                >
+                  #{l.name}
+                </ButtonBase>
+              );
+            })}
+          </Box>
+        )}
+
+        {post.comments.length > 0 && (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
             {post.comments.map((comment) => (
               <PostComment key={comment.id} comment={comment} />
             ))}
-            {isCommentOpen ? (
-              <PostCommentEdit
-                postId={post.id}
-                onCancel={() => {
-                  setCommentOpen(false);
-                }}
-                invalidateQueries={invalidateQueries}
-              />
-            ) : (
-              ''
-            )}
-            <PostPhotos
-              date={postDate}
-              extraAction={
-                weather ? (
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      display: 'inline-block',
-                      fontWeight: 600,
-                      letterSpacing: 0.3,
-                      textTransform: 'uppercase',
-                      color: (theme) => theme.palette.text.secondary,
-                      marginTop: 0.5,
-                    }}
-                  >
-                    {weather}
-                  </Typography>
-                ) : (
-                  <Button
-                    type="button"
-                    onClick={handleFetchWeather}
-                    disabled={
-                      post.id === 0 ||
-                      editPostMutation.isPending ||
-                      weatherMutation.isPending
-                    }
-                  >
-                    {weatherMutation.isPending ? 'LOADING...' : 'GET WEATHER'}
-                  </Button>
-                )
-              }
-            />
-            <ContextSegmentDialogue
-              isOpen={!!selectedContext}
-              selectedContext={selectedContext}
-              onClose={() => setSelectedContext(null)}
-              invalidateQueries={invalidateQueries}
-              postDate={postDate}
-            />
           </Box>
         )}
-      </Paper>
+        {isCommentOpen ? (
+          <PostCommentEdit
+            postId={post.id}
+            onCancel={() => {
+              setCommentOpen(false);
+            }}
+            invalidateQueries={invalidateQueries}
+          />
+        ) : null}
+        <ContextSegmentDialogue
+          isOpen={!!selectedContext}
+          selectedContext={selectedContext}
+          onClose={() => setSelectedContext(null)}
+          invalidateQueries={invalidateQueries}
+          postDate={postDate}
+        />
+      </Box>
     </Box>
   );
 };

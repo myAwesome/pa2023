@@ -254,7 +254,7 @@ const PostPhotos = ({
       container
       direction="column"
       sx={{
-        marginTop: (theme) => theme.spacing(1),
+        marginTop: (theme) => theme.spacing(0),
       }}
     >
       <input
@@ -265,18 +265,34 @@ const PostPhotos = ({
         hidden
         onChange={handleFileSelected}
       />
-      <Grid container spacing={1} alignItems="center">
+      <Grid
+        container
+        columnGap={1}
+        alignItems="center"
+        sx={{
+          '& .MuiButton-root': {
+            minWidth: 0,
+            px: 0.5,
+            fontSize: 12,
+            color: 'text.secondary',
+            '&:hover': {
+              color: 'text.primary',
+              backgroundColor: 'transparent',
+            },
+          },
+        }}
+      >
         {extraAction ? <Box>{extraAction}</Box> : null}
         {!isFetched && !hideGetPhotosButton ? (
-          <Button onClick={getPhotos}>GET PHOTOS</Button>
+          <Button onClick={getPhotos}>+ photos</Button>
         ) : null}
         {isFetched && nextPageToken ? (
           <Button onClick={loadMorePhotos} disabled={isLoadingMore}>
-            {isLoadingMore ? 'LOADING...' : 'LOAD MORE'}
+            {isLoadingMore ? 'loading…' : 'load more'}
           </Button>
         ) : null}
         <Button onClick={handleUploadButtonClick} disabled={isUploading}>
-          {isUploading ? 'UPLOADING...' : 'UPLOAD FILES'}
+          {isUploading ? 'uploading…' : '+ upload'}
         </Button>
       </Grid>
       {isFetched && !photos.length ? (

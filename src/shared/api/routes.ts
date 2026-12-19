@@ -5,6 +5,7 @@ import { LOCAL } from '../config/const';
 import { getItemFromStorage, TOKEN_KEY } from '../utils/storage';
 import { mapPostMonthsByYear, mapTasksByStatus } from '../utils/mappers';
 import { getApiErrorMessage } from './error';
+import { PostDayCount } from '../types';
 
 dayjs.extend(utc);
 
@@ -180,6 +181,17 @@ export const postTag = (data: { name: string }) =>
 export const getYears = () =>
   apiLocalGetRequest(`posts-history?get=months`).then((resp) =>
     mapPostMonthsByYear(resp.data),
+  );
+export const getPostDays = (from: string): Promise<PostDayCount[]> =>
+  apiLocalGetRequest(
+    `posts-history?get=days&from=${encodeURIComponent(from)}`,
+  ).then((resp) =>
+    (Array.isArray(resp.data) ? resp.data : [])
+      .filter((row: PostDayCount) => typeof row?.d === 'string')
+      .map((row: PostDayCount) => ({
+        d: row.d,
+        count: Number(row.count) || 0,
+      })),
   );
 export const getMonth = (month: string) =>
   apiLocalGetRequest(`posts-history?ym=${month}`).then((resp) => resp.data);

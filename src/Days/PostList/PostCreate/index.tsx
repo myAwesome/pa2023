@@ -1,17 +1,19 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import AddIcon from '@mui/icons-material/Add';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
-import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
+import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { useTheme } from '@mui/material/styles';
 import { useQuery } from '@tanstack/react-query';
 import { getContextSegments, postPost } from '../../../shared/api/routes';
 import { useCreateMutation } from '../../../shared/hooks/useCreateMutation';
 import { ContextSegmentType } from '../../../shared/types';
 import { dateToMySQLFormat } from '../../../shared/utils/mappers';
+import { tokens } from '../../../shared/config/theme';
 import MarkdownToolbar from '../../../shared/components/MarkdownToolbar';
 import MarkdownRenderer from '../../../shared/components/MarkdownRenderer';
 import TagMentionsInput from '../../../shared/components/TagMentionsInput';
@@ -19,8 +21,6 @@ import { ContextSegmentDialogue } from '../../PostShow/ContextSegmentDialogue';
 
 dayjs.extend(utc);
 
-const today = dayjs().format('YYYY-MM-DD');
-const yesterday = dayjs().subtract(1, 'days').format('YYYY-MM-DD');
 const createPost = (body: string, date: string) => ({
   body,
   date: dateToMySQLFormat(date),
@@ -47,9 +47,28 @@ const normalizeSegments = (val: any): ContextSegmentType[] => {
   return [];
 };
 
+const keyHint = { color: tokens.accent };
+
+const dateButtonSx = (isActive: boolean) => ({
+  height: 32,
+  px: 1,
+  fontSize: 13,
+  color: isActive ? tokens.accentInk : tokens.textSoft,
+  backgroundColor: isActive ? tokens.accent : 'transparent',
+  fontWeight: isActive ? 600 : 400,
+  '&:hover': {
+    backgroundColor: isActive ? tokens.accent : 'rgba(255,255,255,0.06)',
+  },
+});
+
 const PostCreate = () => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const today = dayjs().format('YYYY-MM-DD');
+  const yesterday = dayjs().subtract(1, 'days').format('YYYY-MM-DD');
   const [value, setValue] = React.useState('');
   const [isPreview, setIsPreview] = React.useState(false);
+  const [isEditorOpen, setEditorOpen] = React.useState(false);
   const inputRef = React.useRef<HTMLTextAreaElement | HTMLInputElement | null>(
     null,
   );
@@ -79,48 +98,174 @@ const PostCreate = () => {
     () => {
       setValue('');
       setIsPreview(false);
+      setEditorOpen(false);
     },
   );
 
-  const handleDate = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDate(e.target.value);
-  };
-
   const handleSubmit = () => {
-    if (value) {
+    if (value.trim()) {
       createPostMutation.mutate(createPost(value, date));
     }
   };
 
-  const openContextDialog = (segment: ContextSegmentType) => {
-    setSelectedContext(segment);
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      handleSubmit();
+    }
   };
 
   const appliedContext = normalizeSegments(contextQuery.data);
+  const dateLabel = dayjs(date).format('YYYY-MM-DD ddd').toLowerCase();
 
-  return (
-    <form style={{ marginBottom: '30px', textAlign: 'center' }}>
-      {isPreview ? (
+  const dateRow = (
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 0.75,
+        px: 2,
+        py: 1,
+        borderBottom: `1px solid ${tokens.border}`,
+        fontSize: 13,
+      }}
+    >
+      <Box component="span" sx={{ color: tokens.accent }}>
+        ›
+      </Box>
+      <Box component="span" sx={{ color: tokens.cyan, mr: 'auto' }}>
+        {dateLabel}
+      </Box>
+      <ButtonBase
+        sx={dateButtonSx(date === yesterday)}
+        onClick={() => setDate(yesterday)}
+      >
+        <Box component="span" sx={date === yesterday ? undefined : keyHint}>
+          [y]
+        </Box>
+        {isMobile ? 'est' : ' yesterday'}
+      </ButtonBase>
+      <ButtonBase
+        sx={dateButtonSx(date === today)}
+        onClick={() => setDate(today)}
+      >
+        <Box component="span" sx={date === today ? undefined : keyHint}>
+          [t]
+        </Box>
+        oday
+      </ButtonBase>
+      <Box
+        component="label"
+        sx={{
+          ...dateButtonSx(date !== today && date !== yesterday),
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 0.5,
+          cursor: 'pointer',
+        }}
+      >
         <Box
+          component="span"
+          sx={date !== today && date !== yesterday ? undefined : keyHint}
+        >
+          [d]
+        </Box>
+        <Box
+          component="input"
+          type="date"
+          aria-label="Entry date"
+          value={date}
+          max={today}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            e.target.value && setDate(e.target.value)
+          }
           sx={{
-            border: (theme) => `1px solid ${theme.palette.divider}`,
-            borderRadius: 1,
-            minHeight: 120,
-            textAlign: 'left',
-            padding: 1.5,
+            width: 22,
+            border: 0,
+            p: 0,
+            background: 'transparent',
+            color: 'inherit',
+            font: 'inherit',
+            colorScheme: 'dark',
+            '&::-webkit-datetime-edit': { display: 'none' },
+            '&::-webkit-calendar-picker-indicator': { m: 0, cursor: 'pointer' },
+          }}
+        />
+      </Box>
+    </Box>
+  );
+
+  const editor = isPreview ? (
+    <Box sx={{ minHeight: 140, px: 2, py: 1.5, fontSize: 15 }}>
+      <MarkdownRenderer body={value || '_nothing to preview_'} />
+    </Box>
+  ) : (
+    <Box
+      sx={{
+        px: 2,
+        py: 1.5,
+        '& .MuiInput-root::before, & .MuiInput-root::after': {
+          display: 'none',
+        },
+        '& textarea': { fontSize: 15, lineHeight: 1.6 },
+        '& textarea::placeholder': { color: tokens.textDim, opacity: 1 },
+      }}
+    >
+      <TagMentionsInput
+        value={value}
+        onChange={setValue}
+        inputRef={inputRef}
+        rows={isMobile ? 14 : 5}
+        variant="standard"
+      />
+    </Box>
+  );
+
+  const contextRow = (
+    <Box
+      sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}
+    >
+      <Box component="span" sx={{ fontSize: 13, color: tokens.textDim }}>
+        ctx
+      </Box>
+      {appliedContext.map((segment) => (
+        <ButtonBase
+          key={segment.id}
+          onClick={() => setSelectedContext(segment)}
+          sx={{
+            height: 30,
+            px: 1,
+            fontSize: 13,
+            border: `1px solid ${tokens.borderStrong}`,
+            color: tokens.text,
           }}
         >
-          <MarkdownRenderer body={value} />
-        </Box>
-      ) : (
-        <TagMentionsInput
-          value={value}
-          onChange={setValue}
-          inputRef={inputRef}
-          rows={4}
-          variant="outlined"
-        />
-      )}
+          {segment.title}
+        </ButtonBase>
+      ))}
+      <ButtonBase
+        onClick={() => setAddContextOpen(true)}
+        sx={{
+          height: 30,
+          px: 1,
+          fontSize: 13,
+          border: `1px dashed ${tokens.borderStrong}`,
+          color: tokens.textDim,
+        }}
+      >
+        + add
+      </ButtonBase>
+    </Box>
+  );
+
+  const toolbar = (
+    <Box
+      sx={{
+        '& > div': { m: 0 },
+        '& .MuiButton-root': isMobile ? { minWidth: 44, height: 44 } : {},
+      }}
+    >
       <MarkdownToolbar
         value={value}
         onChange={setValue}
@@ -128,91 +273,214 @@ const PostCreate = () => {
         isPreview={isPreview}
         onTogglePreview={() => setIsPreview((prev) => !prev)}
       />
-      <Box
-        sx={{
-          marginTop: 1.5,
-          marginBottom: 1,
-          textAlign: 'left',
-          display: 'flex',
-          gap: 1,
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
-        {appliedContext.map((segment) => (
-          <Chip
-            key={segment.id}
-            label={segment.title}
-            variant="outlined"
-            size="small"
-            clickable
-            onClick={() => openContextDialog(segment)}
-            sx={{
-              borderColor: (theme) => theme.palette.primary.main,
-              color: (theme) => theme.palette.text.primary,
-              '&:hover': {
-                borderColor: (theme) => theme.palette.primary.main,
-              },
-            }}
-          />
-        ))}
-        <IconButton
-          size="small"
-          onClick={() => {
-            setAddContextOpen(true);
+    </Box>
+  );
+
+  const saveButton = (
+    <Button
+      variant="contained"
+      onClick={handleSubmit}
+      disabled={!value.trim() || createPostMutation.isPending}
+      sx={{ height: 40, px: 2 }}
+    >
+      save
+    </Button>
+  );
+
+  const dialogs = (
+    <ContextSegmentDialogue
+      isOpen={!!selectedContext || isAddContextOpen}
+      selectedContext={selectedContext}
+      onClose={() => {
+        setSelectedContext(null);
+        setAddContextOpen(false);
+      }}
+      invalidateQueries={['context_segments', date]}
+      postDate={toInputDate(date)}
+    />
+  );
+
+  if (isMobile) {
+    return (
+      <>
+        <ButtonBase
+          onClick={() => setEditorOpen(true)}
+          aria-label="Write a new entry"
+          sx={{
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            gap: 1.25,
+            width: '100%',
+            mt: 1.25,
+            px: 1.75,
+            pt: 2.25,
+            pb: 1.5,
+            border: `1px solid ${tokens.borderStrong}`,
+            textAlign: 'left',
           }}
         >
-          <AddIcon fontSize="small" />
-        </IconButton>
-      </Box>
-      <Button
-        style={{ marginRight: 15 }}
-        onClick={() =>
-          handleDate({
-            target: { value: yesterday },
-          } as React.ChangeEvent<HTMLInputElement>)
-        }
-        color="inherit"
-      >
-        Yesterday
-      </Button>
-      <TextField
-        style={{ marginRight: 15 }}
-        type="date"
-        value={date}
-        onChange={handleDate}
-        variant="standard"
-      />
-      <Button
-        onClick={() =>
-          handleDate({
-            target: { value: today },
-          } as React.ChangeEvent<HTMLInputElement>)
-        }
-        color="inherit"
-      >
-        Today
-      </Button>
-      <ContextSegmentDialogue
-        isOpen={!!selectedContext || isAddContextOpen}
-        selectedContext={selectedContext}
-        onClose={() => {
-          setSelectedContext(null);
-          setAddContextOpen(false);
+          <Box
+            component="span"
+            sx={{
+              position: 'absolute',
+              top: -10,
+              left: 10,
+              px: '6px',
+              backgroundColor: tokens.bg,
+              fontSize: 12,
+              lineHeight: '18px',
+              '&::before': { content: '"┤ "' },
+              '&::after': { content: '" ├"' },
+            }}
+          >
+            new entry
+          </Box>
+          <Box component="span" sx={{ fontSize: 15, color: tokens.textDim }}>
+            <Box component="span" sx={{ color: tokens.accent }}>
+              &gt;{' '}
+            </Box>
+            {value ? value.split('\n')[0] : 'write about today'}
+            <Box
+              component="span"
+              aria-hidden
+              sx={{
+                color: tokens.accent,
+                animation: 'pa-blink 1s steps(1) infinite',
+                '@keyframes pa-blink': { '50%': { opacity: 0 } },
+                '@media (prefers-reduced-motion: reduce)': {
+                  animation: 'none',
+                },
+              }}
+            >
+              ▌
+            </Box>
+          </Box>
+          <Box
+            component="span"
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 13 }}
+          >
+            <Box component="span" sx={{ flex: 1, color: tokens.textDim }}>
+              {dateLabel}
+              {appliedContext[0] ? ` · ${appliedContext[0].title}` : ''}
+            </Box>
+            <Box
+              component="span"
+              sx={{
+                backgroundColor: tokens.accent,
+                color: tokens.accentInk,
+                fontWeight: 600,
+                px: 1.25,
+                py: 0.5,
+              }}
+            >
+              [ + ]
+            </Box>
+          </Box>
+        </ButtonBase>
+
+        <Dialog
+          fullScreen
+          open={isEditorOpen}
+          onClose={() => setEditorOpen(false)}
+          aria-label="New entry"
+          slotProps={{ paper: { sx: { border: 0 } } }}
+        >
+          <Box
+            component="form"
+            onKeyDown={handleKeyDown}
+            onSubmit={(e: React.FormEvent) => {
+              e.preventDefault();
+              handleSubmit();
+            }}
+            sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}
+          >
+            <Box
+              sx={{
+                height: 52,
+                pl: 0.5,
+                pr: 1.5,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                backgroundColor: tokens.bar,
+                borderBottom: `1px solid ${tokens.divider}`,
+              }}
+            >
+              <IconButton
+                aria-label="Close"
+                onClick={() => setEditorOpen(false)}
+                sx={{
+                  width: 44,
+                  height: 44,
+                  color: tokens.text,
+                  fontSize: 15,
+                  fontFamily: 'inherit',
+                }}
+              >
+                [x]
+              </IconButton>
+              <Box sx={{ flex: 1 }}>new entry</Box>
+              {saveButton}
+            </Box>
+            {dateRow}
+            <Box sx={{ flex: 1 }}>{editor}</Box>
+            <Box
+              sx={{ px: 2, py: 1, borderTop: `1px dashed ${tokens.divider}` }}
+            >
+              {contextRow}
+            </Box>
+            <Box
+              sx={{
+                px: 1,
+                pt: 0.5,
+                pb: 2,
+                backgroundColor: tokens.bar,
+                borderTop: `1px solid ${tokens.divider}`,
+              }}
+            >
+              {toolbar}
+            </Box>
+          </Box>
+        </Dialog>
+        {dialogs}
+      </>
+    );
+  }
+
+  return (
+    <Box
+      component="form"
+      onKeyDown={handleKeyDown}
+      onSubmit={(e: React.FormEvent) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+      sx={{ border: `1px solid ${tokens.borderStrong}` }}
+    >
+      {dateRow}
+      {editor}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 1.5,
+          px: 2,
+          pb: 2,
         }}
-        invalidateQueries={['context_segments', date]}
-        postDate={toInputDate(date)}
-      />
-      <Button
-        fullWidth
-        type="button"
-        variant="contained"
-        color="primary"
-        onClick={handleSubmit}
       >
-        Send
-      </Button>
-    </form>
+        {contextRow}
+        <Box sx={{ flex: 1 }} />
+        {toolbar}
+        <Box component="span" sx={{ fontSize: 12, color: tokens.textDim }}>
+          ⌘↵
+        </Box>
+        {saveButton}
+      </Box>
+      {dialogs}
+    </Box>
   );
 };
 

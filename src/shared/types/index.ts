@@ -152,13 +152,12 @@ export type PostMonth = {
   count: number;
 };
 
-export type PostMonthsByYear = Record<string, PostMonth[]>;
+export type PostDayCount = {
+  d: string;
+  count: number;
+};
 
-export enum Theme {
-  LIGHT = 'light',
-  DARK = 'dark',
-  SYSTEM = 'system',
-}
+export type PostMonthsByYear = Record<string, PostMonth[]>;
 
 export type YearLabelsType = {
   d: string;

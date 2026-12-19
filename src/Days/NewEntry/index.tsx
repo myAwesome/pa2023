@@ -1,13 +1,6 @@
-import PostCreate from '../PostList/PostCreate';
 import PostList from '../PostList';
 
-const NewEntry = () => {
-  return (
-    <>
-      <PostCreate />
-      <PostList tab="last" />
-    </>
-  );
-};
+// The composer and the home sidebar are placed by Days itself, around the tabs.
+const NewEntry = () => <PostList tab="last" />;
 
 export default NewEntry;
