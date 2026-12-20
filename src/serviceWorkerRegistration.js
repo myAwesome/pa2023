@@ -74,6 +74,27 @@ function registerValidSW(swUrl, config) {
   navigator.serviceWorker
     .register(swUrl)
     .then((registration) => {
+      // A new version may already have been downloaded on an earlier visit
+      // and be waiting; updatefound won't fire again for it, so offer it now.
+      if (registration.waiting && navigator.serviceWorker.controller) {
+        if (config && config.onUpdate) {
+          config.onUpdate(registration);
+        }
+      }
+
+      // The browser only checks for a new version on navigation, so an app
+      // left open (common for the installed PWA) would never see one. Check
+      // again whenever the app comes back to the foreground, and hourly.
+      const checkForUpdate = () => {
+        registration.update().catch(() => {});
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkForUpdate();
+        }
+      });
+      setInterval(checkForUpdate, 60 * 60 * 1000);
+
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;
         if (installingWorker == null) {

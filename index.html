@@ -15,14 +15,23 @@
     <style>
       .root-message {
         position: fixed;
-        bottom: 50px;
-        right: 50px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 12px;
+        right: 12px;
         z-index: 10000;
         background-color: #1A1D21;
         color: #E1E4E8;
-        width: 175px;
-        padding: 15px;
+        font: 13px/1.5 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+        padding: 12px 16px;
         border: 1px solid #F2B84B;
+      }
+      @media (min-width: 600px) {
+        .root-message {
+          left: auto;
+          right: 24px;
+          bottom: 24px;
+          width: 320px;
+        }
       }
     </style>
   </head>
