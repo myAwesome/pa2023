@@ -1,9 +1,15 @@
 import React, { FormEvent } from 'react';
-import { TextField, Button, Typography, Box, Popover } from '@mui/material';
+import {
+  TextField,
+  Button,
+  Typography,
+  Box,
+  ButtonBase,
+  Popover,
+} from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { textActionSx, tokens } from '../../../shared/config/theme';
 import { useQuery } from '@tanstack/react-query';
-import PostLabel from '../../PostLabel';
 import ColorPicker from '../../../shared/components/ColorPicker';
 import {
   deleteLabel,
@@ -26,14 +32,13 @@ type LabelPatchPayload = {
 
 const LabelsSettings = () => {
   const [activeLabels, setActiveLabels] = React.useState<number[]>([]);
-  const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
+  const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [itemToDelete, setItemToDelete] = React.useState<number | null>(null);
   const [isAdd, setIsAdd] = React.useState(false);
   const [newLabelName, setNewLabelName] = React.useState('');
   const [newLabelColor, setNewLabelColor] = React.useState<
     [string, string] | []
   >([]);
-  const [isNewLabelActive, setIsNewLabelActive] = React.useState(false);
   const [labelToEdit, setLabelToEdit] = React.useState<number | null>(null);
   const [newLabelEmoji, setNewLabelEmoji] = React.useState('');
   const [isEdit, setIsEdit] = React.useState(false);
@@ -52,7 +57,6 @@ const LabelsSettings = () => {
       setNewLabelName('');
       setNewLabelColor([]);
       setNewLabelEmoji('');
-      setIsNewLabelActive(false);
     },
   );
   const addLabelMutation = useCreateMutation(
@@ -82,7 +86,7 @@ const LabelsSettings = () => {
   );
 
   const handleLabelClick = (
-    e: React.MouseEvent<HTMLDivElement>,
+    e: React.MouseEvent<HTMLElement>,
     isActive: boolean,
     labelId: number,
   ) => {
@@ -128,7 +132,6 @@ const LabelsSettings = () => {
     setNewLabelName('');
     setNewLabelColor([]);
     setNewLabelEmoji('');
-    setIsNewLabelActive(false);
   };
 
   const handleLabelEditClick = () => {
@@ -149,7 +152,6 @@ const LabelsSettings = () => {
     setNewLabelName('');
     setNewLabelColor([]);
     setNewLabelEmoji('');
-    setIsNewLabelActive(false);
   };
 
   const open = Boolean(anchorEl);
@@ -157,16 +159,35 @@ const LabelsSettings = () => {
 
   return (
     <Grid container spacing={2}>
-      <Grid size={12}>
+      <Grid
+        size={12}
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 1.5,
+        }}
+      >
         {(labelsData.data || []).map((l: LabelType) => (
-          <PostLabel
+          <ButtonBase
             key={l.id}
-            label={l}
-            isActive={activeLabels.includes(l.id)}
-            onClick={(e, active) => handleLabelClick(e, active, l.id)}
-          />
+            aria-label={`Edit label ${l.name}`}
+            aria-pressed={labelToEdit === l.id && !!anchorEl}
+            onClick={(e) =>
+              handleLabelClick(e, activeLabels.includes(l.id), l.id)
+            }
+            sx={{
+              font: 'inherit',
+              fontSize: 13,
+              lineHeight: '24px',
+              color: l.color_active || l.color || tokens.text,
+              '&:hover': { textDecoration: 'underline' },
+            }}
+          >
+            #{l.name}
+          </ButtonBase>
         ))}
-        <Button sx={{ ...textActionSx, ml: 1 }} onClick={handleAddClicked}>
+        <Button sx={textActionSx} onClick={handleAddClicked}>
           + add
         </Button>
       </Grid>
@@ -232,19 +253,16 @@ const LabelsSettings = () => {
                 <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
                   preview
                 </Typography>
-                <PostLabel
-                  key="new-label"
-                  label={
-                    {
-                      id: -1,
-                      name: newLabelName,
-                      color: newLabelColor[0],
-                      color_active: newLabelColor[1],
-                    } as LabelType
-                  }
-                  isActive={isNewLabelActive}
-                  onClick={() => setIsNewLabelActive(!isNewLabelActive)}
-                />
+                <Box
+                  component="span"
+                  sx={{
+                    fontSize: 13,
+                    lineHeight: '24px',
+                    color: newLabelColor[1] || newLabelColor[0] || tokens.text,
+                  }}
+                >
+                  #{newLabelName || 'label'}
+                </Box>
               </Grid>
               <Grid>
                 <Button onClick={cancelForm} sx={{ color: 'text.secondary' }}>

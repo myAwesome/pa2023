@@ -13,12 +13,41 @@ import {
 } from '../../../shared/api/routes';
 import { useCreateMutation } from '../../../shared/hooks/useCreateMutation';
 import { PeriodType } from '../../../shared/types';
+import { ColumnType } from '../../../shared/types/table';
 import { dateToMySQLFormat } from '../../../shared/utils/mappers';
 
 const getFirstWord = (value: string) => {
   const [firstWord] = value.trim().split(/\s+/);
   return firstWord || value.trim();
 };
+
+const periodColumns: ColumnType[] = [
+  { name: 'name', label: 'name', type: 'string' },
+  {
+    name: 'start',
+    label: 'start',
+    type: 'date',
+    render: (row) => row.start.slice(0, 10),
+  },
+  {
+    name: 'end',
+    label: 'end',
+    type: 'nullable-date',
+    render: (row) => (row.end ? row.end.slice(0, 10) : ''),
+  },
+  {
+    name: 'is_location',
+    label: 'location',
+    type: 'boolean',
+    render: (row) => (row.is_location ? 'yes' : '–'),
+  },
+  {
+    name: 'location_details',
+    label: 'lat,lon',
+    type: 'string',
+    render: (row) => row.location_details || '',
+  },
+];
 
 const PeriodSettings = () => {
   const [isAdd, setIsAdd] = React.useState(false);
@@ -85,10 +114,8 @@ const PeriodSettings = () => {
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
           <Button
             sx={textActionSx}
-            onClick={() => {
-              setIsOpen(true);
-              setIsAdd(true);
-            }}
+            disabled={isAdd}
+            onClick={() => setIsAdd(true)}
           >
             + add
           </Button>
@@ -108,39 +135,25 @@ const PeriodSettings = () => {
             {isOpen ? '[-] collapse' : '[+] show all'}
           </Button>
         </Box>
+        {isAdd ? (
+          <Box sx={{ mb: 2 }}>
+            <EditableTable
+              items={[]}
+              columns={periodColumns}
+              isAdd
+              cancelAdd={() => setIsAdd(false)}
+              onAddSubmit={(p) => handlePeriodAdd(p as PeriodType)}
+              editMutationFn={putPeriod}
+              invalidateQueries={['periods']}
+              getNewItemFn={(v: any) => v}
+              deleteMutationFn={deletePeriod}
+            />
+          </Box>
+        ) : null}
         <Collapse in={isOpen} collapsedSize={210}>
           <EditableTable
             items={periodsData.data}
-            columns={[
-              { name: 'name', label: 'name', type: 'string' },
-              {
-                name: 'start',
-                label: 'start',
-                type: 'date',
-                render: (row) => row.start.slice(0, 10),
-              },
-              {
-                name: 'end',
-                label: 'end',
-                type: 'nullable-date',
-                render: (row) => (row.end ? row.end.slice(0, 10) : ''),
-              },
-              {
-                name: 'is_location',
-                label: 'location',
-                type: 'boolean',
-                render: (row) => (row.is_location ? 'yes' : '–'),
-              },
-              {
-                name: 'location_details',
-                label: 'lat,lon',
-                type: 'string',
-                render: (row) => row.location_details || '',
-              },
-            ]}
-            isAdd={isAdd}
-            cancelAdd={() => setIsAdd(false)}
-            onAddSubmit={(p) => handlePeriodAdd(p as PeriodType)}
+            columns={periodColumns}
             editMutationFn={({ id, ...data }: PeriodType) => {
               const values = {
                 end: data.isendInProgress ? null : dateToMySQLFormat(data.end),

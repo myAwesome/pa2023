@@ -15,9 +15,8 @@ import Panel from '../../shared/components/Panel';
 
 type Layout = 'column' | 'row';
 
-const LEVEL_COLORS = ['#1F2328', '#4A3D22', '#8C6A2C', tokens.accent];
-
-const toLevel = (count: number) => Math.min(count, 3);
+// Usually one entry a day, so a day is simply written or not.
+const EMPTY_DAY = '#1F2328';
 
 const plainText = (markdown: string) =>
   markdown
@@ -43,7 +42,8 @@ const Activity = ({ layout }: { layout: Layout }) => {
   const counts = new Map((data || []).map((row) => [row.d, row.count]));
   const today = dayjs().startOf('day');
   const days = Array.from({ length: weeks * 7 }, (_, i) => start.add(i, 'day'));
-  const total = (data || []).reduce((sum, row) => sum + row.count, 0);
+  const pastDays = days.filter((day) => !day.isAfter(today)).length;
+  const written = (data || []).filter((row) => row.count > 0).length;
 
   let streak = 0;
   let cursor = counts.get(today.format('YYYY-MM-DD'))
@@ -58,7 +58,7 @@ const Activity = ({ layout }: { layout: Layout }) => {
     <Panel title={`activity · ${weeks}w`}>
       <Box
         role="img"
-        aria-label={`${total} entries in the last ${weeks} weeks`}
+        aria-label={`${written} of ${pastDays} days written in the last ${weeks} weeks`}
         sx={{
           display: 'grid',
           gridAutoFlow: 'column',
@@ -77,7 +77,9 @@ const Activity = ({ layout }: { layout: Layout }) => {
               sx={{
                 backgroundColor: isFuture
                   ? 'transparent'
-                  : LEVEL_COLORS[toLevel(counts.get(key) || 0)],
+                  : counts.get(key)
+                    ? tokens.accent
+                    : EMPTY_DAY,
               }}
             />
           );
@@ -92,7 +94,11 @@ const Activity = ({ layout }: { layout: Layout }) => {
           color: tokens.textDim,
         }}
       >
-        {layout === 'column' && <span>{total} entries</span>}
+        {layout === 'column' && (
+          <span>
+            {written}/{pastDays} days
+          </span>
+        )}
         <span>
           streak{' '}
           <Box component="span" sx={{ color: tokens.accent }}>
@@ -173,7 +179,7 @@ const ThisDay = () => {
   return (
     <Panel title={`this day · ${dayjs(past.date).year()}`}>
       <Box component="p" sx={{ m: 0, lineHeight: 1.6, color: tokens.textSoft }}>
-        {text.length > 140 ? `${text.slice(0, 140)}…` : text}
+        {text.length > 480 ? `${text.slice(0, 480)}…` : text}
       </Box>
       <Link
         component={RouterLink}
@@ -211,7 +217,7 @@ const HomeSidebar = ({ layout }: { layout: Layout }) => (
   >
     <Activity layout={layout} />
     <Countdowns />
-    <ThisDay />
+    {layout === 'column' ? <ThisDay /> : null}
   </Box>
 );
 
