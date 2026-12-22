@@ -8,7 +8,7 @@ type Props = {
   actions?: ReactNode;
 };
 
-// "title  meta ............ [ action ]" — the first line of every app page.
+// "title  meta ............ [action]" — the first line of every app page.
 const PageHeader = ({ title, meta, actions }: Props) => (
   <Box
     component="header"

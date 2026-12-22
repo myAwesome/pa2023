@@ -40,9 +40,9 @@ const Days = () => {
           gap: { xs: 2.5, md: 3.5 },
         }}
       >
+        <Tabs value={path} onChange={() => {}} tabs={TABS} />
         {isHome && <PostCreate />}
         {isHome && !isDesktop && <HomeSidebar layout="row" />}
-        <Tabs value={path} onChange={() => {}} tabs={TABS} />
         <Box>
           <Outlet />
         </Box>

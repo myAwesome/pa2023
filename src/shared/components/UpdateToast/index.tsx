@@ -7,7 +7,7 @@ type Props = {
   onLater: () => void;
 };
 
-// "┤ update ├ a new version is ready  later [ reload ]" — bottom right on
+// "┤ update ├ a new version is ready  later [reload]" — bottom right on
 // desktop, a full-width bar above the bottom edge on phones.
 const UpdateToast = ({ onReload, onLater }: Props) => {
   const [isReloading, setReloading] = React.useState(false);
