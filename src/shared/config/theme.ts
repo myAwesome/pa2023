@@ -143,8 +143,8 @@ export const themeConfig = (): ThemeOptions => ({
         },
         containedPrimary: {
           fontWeight: 600,
-          '&::before': { content: '"[ "', whiteSpace: 'pre' },
-          '&::after': { content: '" ]"', whiteSpace: 'pre' },
+          '&::before': { content: '"["' },
+          '&::after': { content: '"]"' },
         },
         outlined: {
           borderColor: tokens.borderStrong,

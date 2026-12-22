@@ -6,6 +6,7 @@ import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import { useQuery } from '@tanstack/react-query';
@@ -73,6 +74,8 @@ const PostCreate = () => {
     null,
   );
   const [date, setDate] = React.useState(today);
+  const dateInputRef = React.useRef<HTMLInputElement | null>(null);
+  const isCustomDate = date !== today && date !== yesterday;
   const [isAddContextOpen, setAddContextOpen] = React.useState(false);
   const [selectedContext, setSelectedContext] =
     React.useState<ContextSegmentType | null>(null);
@@ -115,6 +118,14 @@ const PostCreate = () => {
     }
   };
 
+  const openDatePicker = () => {
+    try {
+      dateInputRef.current?.showPicker();
+    } catch {
+      // Not supported here: the native input handles the tap itself.
+    }
+  };
+
   const appliedContext = normalizeSegments(contextQuery.data);
   const dateLabel = dayjs(date).format('YYYY-MM-DD ddd').toLowerCase();
 
@@ -144,7 +155,7 @@ const PostCreate = () => {
         <Box component="span" sx={date === yesterday ? undefined : keyHint}>
           [y]
         </Box>
-        {isMobile ? 'est' : ' yesterday'}
+        {isMobile ? 'est' : 'esterday'}
       </ButtonBase>
       <ButtonBase
         sx={dateButtonSx(date === today)}
@@ -156,40 +167,52 @@ const PostCreate = () => {
         oday
       </ButtonBase>
       <Box
-        component="label"
         sx={{
-          ...dateButtonSx(date !== today && date !== yesterday),
+          position: 'relative',
           display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.5,
-          cursor: 'pointer',
+          '&:hover > button': {
+            backgroundColor: isCustomDate
+              ? tokens.accent
+              : 'rgba(255,255,255,0.06)',
+          },
         }}
       >
-        <Box
-          component="span"
-          sx={date !== today && date !== yesterday ? undefined : keyHint}
+        <ButtonBase
+          aria-label="Pick entry date"
+          sx={{ ...dateButtonSx(isCustomDate), gap: 0.5 }}
+          onClick={openDatePicker}
         >
-          [d]
-        </Box>
+          <Box component="span" sx={isCustomDate ? undefined : keyHint}>
+            [d]
+          </Box>
+          <CalendarTodayIcon sx={{ fontSize: 15 }} />
+        </ButtonBase>
+        {/* Covers the button so that a tap lands on the native input, which
+            opens the picker even where showPicker() is not supported. */}
         <Box
           component="input"
           type="date"
-          aria-label="Entry date"
+          ref={dateInputRef}
+          tabIndex={-1}
+          aria-hidden
           value={date}
           max={today}
+          onClick={openDatePicker}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             e.target.value && setDate(e.target.value)
           }
           sx={{
-            width: 22,
-            border: 0,
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            minWidth: 0,
             p: 0,
-            background: 'transparent',
-            color: 'inherit',
-            font: 'inherit',
+            border: 0,
+            opacity: 0,
+            cursor: 'pointer',
             colorScheme: 'dark',
-            '&::-webkit-datetime-edit': { display: 'none' },
-            '&::-webkit-calendar-picker-indicator': { m: 0, cursor: 'pointer' },
+            '&::-webkit-calendar-picker-indicator': { display: 'none' },
           }}
         />
       </Box>
@@ -281,9 +304,15 @@ const PostCreate = () => {
       variant="contained"
       onClick={handleSubmit}
       disabled={!value.trim() || createPostMutation.isPending}
-      sx={{ height: 40, px: 2 }}
+      aria-label="save"
+      sx={{
+        height: 40,
+        px: 2,
+        // The label has its own brackets, so drop the ones from the theme.
+        '&::before, &::after': { display: 'none' },
+      }}
     >
-      save
+      [s]ave
     </Button>
   );
 
@@ -375,7 +404,7 @@ const PostCreate = () => {
                 py: 0.5,
               }}
             >
-              [ + ]
+              [+]
             </Box>
           </Box>
         </ButtonBase>
